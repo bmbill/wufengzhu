@@ -26,6 +26,45 @@ BOOKS = [{"id": 2, "title": "第二冊　共下士道", "vols": [7, 8, 9, 10, 11
 LAB = {"ba": "ba", "yu": "yu", "miao": "mi", "jha": "jh"}
 CN_NUM = "一二三四五六七八九十"
 
+# OCR 沒抓到、人工照書補打的語譯：{段落代號: 文字}，{巴}…{/} 是巴註彩色小字（語、妙、札同理）
+ADDF = Path(r"C:\Users\User\Dropbox\廣論內容\書\四家合註\_build\白話校註集_2_補語譯.json")
+ADD_DATA = {k: v for k, v in json.load(open(ADDF, encoding="utf-8")).items() if k != "說明"} if ADDF.exists() else {}
+# 白話被分到前一段的：在這句話之前切開，後半搬到下一段（人工對照書本確認）
+MOVE = {"11-52": ("11-53", "第三科、哪個業的果報最先成熟")}
+COLTOK = {"{巴}": "\ue011", "{語}": "\ue012", "{妙}": "\ue013", "{札}": "\ue014", "{/}": "\ue010"}
+
+
+def colorize(t):
+    for a, b in COLTOK.items():
+        t = t.replace(a, b)
+    return t
+
+
+def move_parts(byid):
+    for src, (dst, key) in MOVE.items():
+        a, b = byid.get(src), byid.get(dst)
+        if not a or not a.get("bh") or not b:
+            continue
+        full = "\n".join(x["t"] for x in a["bh"])
+        plain = re.sub("[\ue000\ue010-\ue014]", "", full)
+        k = plain.find(key)
+        if k <= 0:
+            continue
+        n = i = 0                                   # 純文字位置 → 含記號的位置
+        while i < len(full) and n < k:
+            if not ("\ue000" <= full[i] <= "\ue014"):
+                n += 1
+            i += 1
+        while i > 0 and "\ue010" < full[i - 1] <= "\ue014":   # 緊貼的「顏色開始」記號跟著後半
+            i -= 1
+        head, tail = full[:i].rstrip("\n"), full[i:]
+        open_col = re.findall("[\ue010-\ue014]", head)
+        if open_col and open_col[-1] != "\ue010":     # 前半結尾還在顏色裡：前半補結束、後半補開始
+            head += "\ue010"; tail = open_col[-1] + tail
+        p = a["bh"][0]["p"]
+        a["bh"] = [{"t": head, "p": p}]
+        b["bh"] = [{"t": tail, "p": p}] + b.get("bh", [])
+
 
 def conv_span(cls, inner):
     cs = cls.split()
@@ -385,14 +424,33 @@ def main():
                 if "t" in it:
                     k += 1
                     it["id"] = f"{v}-{k}"
-                    if it["id"] in WEBFIX_DATA and WEBFIX_DATA[it["id"]].strip():    # 網頁上人工校正過的白話
-                        p = it["bh"][0]["p"] if it.get("bh") else None
-                        it["bh"] = [{"t": WEBFIX_DATA[it["id"]].strip(), "p": p, "ok": 1}]
                     lab = toc_label(it["t"])
                     if lab:
                         toc.append([it["id"], lab])
                 else:
                     toc.append([None, it["h"]])
+            byid = {it["id"]: it for it in items if "id" in it}
+            move_parts(byid)
+            for sid, it in byid.items():
+                prev_p = it["bh"][0]["p"] if it.get("bh") else None
+                if sid in ADD_DATA:                                              # OCR 沒抓到、人工補打的語譯
+                    it["bh"] = [{"t": colorize(ADD_DATA[sid]), "p": prev_p, "ok": 1}]
+                if sid in WEBFIX_DATA and WEBFIX_DATA[sid].strip():              # 網頁上人工校正過的白話
+                    it["bh"] = [{"t": WEBFIX_DATA[sid].strip(), "p": prev_p, "ok": 1}]
+            # 分段時顏色記號可能被切開：每份白話開頭接上前一份沒結束的顏色、結尾補上結束記號
+            carry = None
+            for it in items:
+                for bpart in it.get("bh", []):
+                    t = bpart["t"]
+                    first = re.search("[-]", t)
+                    if carry and first and first.group() == "":
+                        t = carry + t
+                    marks = re.findall("[-]", t)
+                    carry = marks[-1] if marks and marks[-1] != "" else None
+                    if carry:
+                        t += ""
+                    bpart["t"] = t
+            n = sum(len(it.get("bh", [])) for it in items)
             meta = {"vol": v, "title": d["title"], "version": d.get("version"), "timestamp": d.get("timestamp")}
             json.dump({**meta, "items": items}, open(OUT / f"v{v:02d}.json", "w", encoding="utf-8"),
                       ensure_ascii=False, separators=(",", ":"))
