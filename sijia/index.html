@@ -203,6 +203,7 @@ i.m.mi::before{content:"妙";background:var(--mi)} i.m.jh::before{content:"札";
 <script>
 "use strict";
 const KEY = "sj-v1";
+const PAGE_UI = 3;   // 頁面版本：資料用到新記號時，build_sijia.py 的 UI 版本跟著加，舊頁面會自動重新載入
 const TYPES = [["t1", "法師提醒"], ["t2", "心得"], ["t3", "疑惑"]];
 const TNAME = Object.fromEntries(TYPES);
 const ICON = {
@@ -569,6 +570,11 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeToc(); });
   applyPrefs();
   try { IDX = await getJSON("data/index.json"); }
   catch (e) { $("#app").innerHTML = `<p class="empty">讀不到資料（${esc(e.message)}）。</p>`; return; }
+  // 資料比這個頁面新（手機還拿著舊版頁面）：重新載入一次，免得新資料的記號顯示成方框
+  if ((IDX.ui || 0) > PAGE_UI && !sessionStorage.getItem("sj-reload-" + IDX.ui)) {
+    try { sessionStorage.setItem("sj-reload-" + IDX.ui, "1"); } catch (e) {}
+    location.replace(location.pathname + "?v=" + IDX.ui + location.hash); return;
+  }
   route();
 })();
 </script>

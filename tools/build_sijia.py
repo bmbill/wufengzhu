@@ -368,7 +368,7 @@ def book_kepan(segs):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    index = {"books": []}
+    index = {"books": [], "ui": 3}   # ui：網頁需要的最低頁面版本（sijia/index.html 的 PAGE_UI）
     for b in BOOKS:
         loaded = [(v, *load_vol(v)) for v in b["vols"]]
         if YIYI.exists():
