@@ -551,6 +551,7 @@ body.in-session::before{background:transparent}
 .gh-entry b{display:block;font-family:"LXGW WenKai TC",serif;font-size:18px;letter-spacing:.04em}
 .gh-entry small{display:block;font-size:12.5px;color:#c9d2e8;margin-top:3px;line-height:1.5}
 .gh-entry i{font-style:normal;font-size:24px;margin-left:auto;color:#f3e3b0}
+.sj-entry{margin-top:10px;background:linear-gradient(135deg,#3b2a1e,#6a4528)}
 .store-note{font-size:12px;color:var(--mute);text-align:center;margin-top:28px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){.hero h1{font-size:40px}}
@@ -1480,6 +1481,7 @@ function vToday(){
     <p class="todo-note">想做哪一件，就從哪一件開始。三學的頁面：<a class="todo-tag k-jie" href="#jie" aria-label="戒・聽聞廣論">戒</a><a class="todo-tag k-ding" href="#ding" aria-label="定・奢摩他">定</a><a class="todo-tag k-hui" href="#hui" aria-label="慧・毗婆舍那">慧</a></p></section>
   ${window.Shan?`<section class="section shan-sec">${Shan.strip()}</section>`:""}
   <section class="section"><a class="gh-entry" href="guanghai/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#f3e3b0"/><circle cx="26" cy="15" r="12" fill="#0d1a36"/></svg><span><b>廣海明月學習單</b><small>每一講一份，照六步走：聽前準備、聽師父、聽老師、共學、一週練習、四層核對</small></span><i aria-hidden="true">›</i></a></section>
+  <section class="section"><a class="gh-entry sj-entry" href="sijia/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="7" width="24" height="27" rx="3" fill="#f6efdc"/><circle cx="14" cy="14" r="2.6" fill="#c4446e"/><circle cx="20" cy="14" r="2.6" fill="#2fa36a"/><circle cx="26" cy="14" r="2.6" fill="#3d8fd0"/><path d="M13 21h14M13 25.5h14M13 30h9" stroke="#3b2a1e" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>四家合註</b><small>先放第二冊（共下士道）：原文四家箋註分色，可對照白話、逐段寫筆記</small></span><i aria-hidden="true">›</i></a></section>
   ${S.onboarded&&(!S.lastBackup||daysBetween(S.lastBackup,today())>=30)&&Object.keys(DAYS).length>=5?`<div class="card calm" style="margin-top:22px"><h3>備份一下吧</h3><p class="meta">進度只存在這支手機的瀏覽器裡。${lastBackupNote()}下載一個備份檔，換手機或清除瀏覽器資料時就能還原。</p><div class="btns"><button class="btn small primary" data-act="download">下載備份檔</button></div></div>`:""}
   ${window.installCard?installCard():""}
   <p class="store-note">${store.ok?"進度存在這支手機的瀏覽器裡。建議「加到主畫面」並偶爾下載備份。":"這個瀏覽器無法儲存進度（可能是無痕模式）。請改用一般模式開啟。"}</p>`;

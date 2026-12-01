@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>四家合註</title>
+<meta name="description" content="菩提道次第廣論四家合註：原文照月光藏排（四家箋註分色），可對照白話、逐段寫筆記。">
+<meta name="theme-color" content="#3b2a1e">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 四家合註閱讀頁
+   原文照月光藏：本論黑字，箋註四色（巴紅、語綠、妙藍、札褐），科文粗黑體。
+   頁面只有一種強調色（赭）給操作與筆記；四家色只用在原文上。 */
+:root{
+  --ground:#f7f3ea; --paper:#fffdf8; --ink:#231d16; --muted:#6c6255; --faint:#8b8172;
+  --rule:#e7dfcf; --control:#d6cbb5; --accent:#8a4b1f; --accent-ink:#fff8ee; --accent-tint:#f3e5d3;
+  --ba:#950d43; --yu:#007f3c; --mi:#00639e; --jh:#8c3d1f;
+  --bh-bg:#f1ece0; --mark:#fbe3a4; --m-ink:#fff;
+  --t1:#3c6e9e; --t2:#9a5a1c; --t3:#7a4a8c;   /* 筆記三類：法師提醒、心得、疑惑 */
+  --f-serif:"Noto Serif TC","PMingLiU",serif; --f-kai:"LXGW WenKai TC","DFKai-SB",serif;
+  --f-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --fs:18px; --gut:16px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#16130f; --paper:#1e1a15; --ink:#ece5d8; --muted:#b0a593; --faint:#958b7b;
+  --rule:#332c23; --control:#4a4034; --accent:#e0a36e; --accent-ink:#1b130b; --accent-tint:#33251a;
+  --ba:#f08aa8; --yu:#6fd29b; --mi:#7cc0ef; --jh:#e3a07f; --bh-bg:#25201a; --mark:#5c4a1c; --m-ink:#16130f;
+  --t1:#8db8e3; --t2:#e4ad74; --t3:#c8a3dc; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --ground:#16130f; --paper:#1e1a15; --ink:#ece5d8; --muted:#b0a593; --faint:#958b7b;
+  --rule:#332c23; --control:#4a4034; --accent:#e0a36e; --accent-ink:#1b130b; --accent-tint:#33251a;
+  --ba:#f08aa8; --yu:#6fd29b; --mi:#7cc0ef; --jh:#e3a07f; --bh-bg:#25201a; --mark:#5c4a1c; --m-ink:#16130f;
+  --t1:#8db8e3; --t2:#e4ad74; --t3:#c8a3dc; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-sans);line-height:1.6}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;padding:0 var(--gut) calc(96px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- 頂列 ---------- */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top,0px)}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:6px calc(var(--gut) - 8px);min-height:52px}
+.bar h1{flex:1;min-width:0;margin:0;font:700 17px/1.3 var(--f-kai);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:none;min-width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px;color:var(--muted);cursor:pointer;padding:0 8px}
+.ib:hover{background:var(--accent-tint)}
+.ib svg{width:22px;height:22px}
+.ib[aria-pressed="true"]{color:var(--accent);font-weight:700}
+
+/* ---------- 首頁 ---------- */
+.hero{padding:28px 0 8px}
+.hero .eyebrow{font-size:13px;color:var(--muted);letter-spacing:.08em}
+.hero h2{margin:4px 0 6px;font:700 30px/1.25 var(--f-kai);letter-spacing:.06em}
+.hero p{margin:0;color:var(--muted);font-size:14.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 4px;font-size:13.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sec-h{margin:26px 0 8px;font-size:13px;color:var(--muted);letter-spacing:.08em}
+/* 科判樹 */
+.trunks{border-top:1px solid var(--rule)}
+.trunk{border-bottom:1px solid var(--rule)}
+.trunk>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 4px;min-height:64px;cursor:pointer}
+.trunk>summary::-webkit-details-marker{display:none}
+.trunk>summary .tt{flex:1;min-width:0}
+.trunk>summary b{display:block;font:700 19px/1.35 var(--f-kai);letter-spacing:.06em}
+.trunk>summary small{display:block;font-size:12.5px;color:var(--faint)}
+.trunk>summary .chev{color:var(--faint);font-size:20px;transition:transform .15s}
+.trunk[open]>summary .chev{transform:rotate(90deg)}
+.trunk .go{flex:none;font-size:13px;color:var(--accent);text-decoration:none;padding:8px 12px;border:1px solid var(--control);border-radius:999px}
+.kp{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--rule)}
+.trunk>.kp{margin:0 0 12px 10px}
+.kp li{margin:0}
+.kp details>summary{list-style:none;display:flex;align-items:flex-start;cursor:pointer}
+.kp details>summary::-webkit-details-marker{display:none}
+.kp details>summary::before{content:"▸";flex:none;width:18px;margin-left:-4px;color:var(--faint);font-size:12px;line-height:2.6;transition:transform .15s}
+.kp details[open]>summary::before{transform:rotate(90deg)}
+.kp a{display:flex;gap:6px;align-items:baseline;flex:1;padding:6px 6px 6px 0;color:inherit;text-decoration:none;font-size:15px;line-height:1.5;border-radius:6px}
+.kp li>a{padding-left:14px}
+.kp a:hover{background:var(--accent-tint)}
+.kp .c{flex:none;font-size:12px;color:var(--faint);font-family:var(--f-sans)}
+.kp .cnt{flex:none;font-size:11.5px;color:var(--t2)}
+.kp a.here{color:var(--accent);font-weight:700}
+.panel .kp-wrap{padding:6px 12px 0 8px}
+.panel .trunk>summary{min-height:52px;padding:10px 4px}
+.panel .trunk>summary b{font-size:17px}
+.vols-sec>summary{cursor:pointer;color:var(--muted);font-size:13px;letter-spacing:.08em;padding:22px 0 8px;list-style:none}
+.vols-sec>summary::-webkit-details-marker{display:none}
+.vols{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.vols a{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit;min-height:64px}
+.vols .vn{font:700 15px var(--f-kai);color:var(--accent);width:3.6em;flex:none}
+.vols .vt{flex:1;min-width:0}
+.vols b{display:block;font:700 18px/1.35 var(--f-kai);letter-spacing:.04em}
+.vols small{display:block;font-size:12.5px;color:var(--faint)}
+.vols .chev{color:var(--faint);font-size:22px}
+.cont{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:var(--accent);color:var(--accent-ink);text-decoration:none}
+.cont b{font:700 16px var(--f-kai)}
+.cont small{display:block;opacity:.85;font-size:12.5px}
+.cont i{margin-left:auto;font-style:normal;font-size:22px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--control);background:var(--paper);border-radius:10px;min-height:44px;padding:8px 14px;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.fine{margin-top:34px;font-size:12px;color:var(--faint);line-height:1.7}
+.fine summary{cursor:pointer;color:var(--muted);padding:8px 0}
+
+/* ---------- 原文 ---------- */
+.vhead{padding:22px 0 4px}
+.vhead .eyebrow{font-size:13px;color:var(--muted);letter-spacing:.08em}
+.vhead h2{margin:2px 0 0;font:700 26px/1.3 var(--f-kai);letter-spacing:.06em}
+.h2{margin:30px 0 6px;font:700 22px/1.35 var(--f-kai);letter-spacing:.08em;text-align:center}
+.seg{position:relative;margin:0;padding:10px 0 2px;scroll-margin-top:70px}
+.txt{font-family:var(--f-serif);font-size:var(--fs);line-height:1.95;text-align:justify;text-indent:2em;margin:0;letter-spacing:.02em}
+.txt .o{font-family:var(--f-sans);font-weight:700}
+.txt .ba{color:var(--ba)} .txt .yu{color:var(--yu)} .txt .mi{color:var(--mi)} .txt .jh{color:var(--jh)}
+.txt .sp{font-size:.62em;vertical-align:super;line-height:0}
+.txt .sb{font-size:.7em}
+.txt mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+i.m{display:inline-block;width:1em;height:1em;margin:0 .06em 0 .1em;font-style:normal;text-indent:0;vertical-align:.55em;line-height:0}
+i.m::before{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;border-radius:50%;color:var(--m-ink);font:400 .5em/1 var(--f-sans);transform:translateY(-.1em)}
+i.m.ba::before{content:"巴";background:var(--ba)} i.m.yu::before{content:"語";background:var(--yu)}
+i.m.mi::before{content:"妙";background:var(--mi)} i.m.jh::before{content:"札";background:var(--jh)}
+.legend i.m{font-size:22px;width:auto;height:auto;line-height:1;vertical-align:middle;margin:0}
+.legend i.m::before{transform:none;font-size:11px;width:18px;height:18px}
+/* 只看本論：箋註收起來，只留黑字（書上說可以略過箋註直接讀黑字） */
+.noann .txt .ba,.noann .txt .yu,.noann .txt .mi,.noann .txt .jh,.noann i.m{display:none}
+
+.seg-act{display:flex;justify-content:flex-end;gap:2px;margin-top:2px}
+.seg-act .ib{height:36px;min-width:36px;font-size:13px;color:var(--faint)}
+.seg-act .ib svg{width:18px;height:18px}
+.bh{margin:8px 0 6px;border-radius:12px;background:var(--bh-bg);padding:12px 14px}
+.bh-h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.bh-h b{color:var(--accent)}
+.bh p{margin:6px 0 0;font-family:var(--f-kai);font-size:calc(var(--fs) - 1px);line-height:1.85;text-align:justify}
+.nobh .bh{display:none}
+
+/* ---------- 筆記 ---------- */
+.notes{margin:6px 0 4px;display:flex;flex-direction:column;gap:8px}
+.note{border-left:3px solid var(--accent);background:var(--paper);border-radius:0 10px 10px 0;padding:8px 12px 8px;box-shadow:0 1px 0 var(--rule)}
+.note.t1{border-color:var(--t1)} .note.t2{border-color:var(--t2)} .note.t3{border-color:var(--t3)}
+.note-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint)}
+.tag{font-weight:700;font-size:12.5px}
+.t1 .tag{color:var(--t1)} .t2 .tag{color:var(--t2)} .t3 .tag{color:var(--t3)}
+.note-h .ib{margin-left:auto;height:32px;min-width:32px;font-size:12.5px}
+.note q{display:block;margin:4px 0 0;font-family:var(--f-serif);font-size:14px;color:var(--muted);quotes:"「" "」"}
+.note p{margin:4px 0 0;font-size:15.5px;white-space:pre-wrap;word-break:break-word}
+.ed{margin:8px 0;background:var(--paper);border:1px solid var(--control);border-radius:12px;padding:12px}
+.ed .types{display:flex;gap:6px;flex-wrap:wrap}
+.ed .types button{border:1px solid var(--control);background:none;border-radius:999px;padding:6px 12px;min-height:36px;font-size:13.5px;cursor:pointer}
+.ed .types button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.ed .qrow{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--muted)}
+.ed .qrow q{flex:1;min-width:0;font-family:var(--f-serif);quotes:"「" "」";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed textarea{width:100%;margin-top:8px;min-height:96px;border:1px solid var(--control);border-radius:10px;padding:10px;font:16px/1.6 var(--f-sans);background:var(--ground);color:var(--ink);resize:vertical}
+.ed .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.hint{font-size:12.5px;color:var(--faint);margin:6px 0 0}
+
+/* ---------- 目錄抽屜 ---------- */
+.drawer{position:fixed;inset:0;z-index:40;display:none}
+.drawer.open{display:block}
+.drawer .scrim{position:absolute;inset:0;background:rgba(20,14,8,.42)}
+.drawer .panel{position:absolute;top:0;bottom:0;right:0;width:min(88vw,380px);background:var(--paper);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 24px;box-shadow:-8px 0 24px rgba(0,0,0,.18)}
+.panel h3{margin:4px 16px 8px;font:700 18px var(--f-kai)}
+.panel .vsel{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;border-bottom:1px solid var(--rule)}
+.panel .vsel button{border:1px solid var(--control);background:none;border-radius:999px;padding:4px 10px;min-height:36px;font-size:13px;cursor:pointer}
+.panel .vsel button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.panel ol{list-style:none;margin:0;padding:6px 0}
+.panel li a{display:block;padding:9px 16px;font-size:14.5px;line-height:1.45;color:inherit;text-decoration:none}
+.panel li a:hover{background:var(--accent-tint)}
+.panel li.hd a{font:700 16px var(--f-kai);color:var(--accent);padding-top:14px}
+.panel li .cnt{font-size:11.5px;color:var(--t2);margin-left:6px}
+
+.pager{display:flex;justify-content:space-between;gap:8px;margin:34px 0 0;padding-top:14px;border-top:1px solid var(--rule)}
+.empty{color:var(--faint);font-size:14px;padding:16px 0}
+.mylist .item{padding:12px 0;border-bottom:1px solid var(--rule)}
+.mylist .where{font-size:12.5px;color:var(--accent);text-decoration:none;display:inline-block;padding:4px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.on{opacity:1}
+@media (max-width:380px){:root{--gut:14px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in" id="bar"></div></header>
+<main class="wrap" id="app"><p class="empty">載入中…</p></main>
+<div class="drawer" id="drawer"><div class="scrim" data-act="close-toc"></div><nav class="panel" id="toc" aria-label="目錄"></nav></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="upfile" accept="application/json,.json" hidden>
+<script>
+"use strict";
+const KEY = "sj-v1";
+const TYPES = [["t1", "法師提醒"], ["t2", "心得"], ["t3", "疑惑"]];
+const TNAME = Object.fromEntries(TYPES);
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  toc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>'
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = s => document.querySelector(s);
+
+/* ---------- 儲存 ---------- */
+let S = { notes: {}, last: null, prefs: { fs: 18, ann: true, bh: true } };
+try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = Object.assign(S, o, { prefs: Object.assign(S.prefs, o.prefs || {}) }); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("這個瀏覽器存不了筆記（可能是無痕模式）"); } }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2200); }
+const noteCount = vol => Object.entries(S.notes).reduce((n, [k, a]) => n + (k.startsWith(vol + "-") ? a.length : 0), 0);
+const allNotes = () => Object.values(S.notes).reduce((n, a) => n + a.length, 0);
+
+/* ---------- 資料 ---------- */
+let IDX = null; const VOL = {};
+async function getJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
+const allVols = () => IDX.books.flatMap(b => b.vols.map(v => Object.assign({ book: b }, v)));
+const volInfo = v => allVols().find(x => x.vol === v);
+/* 科判：段落代號比大小、攤平成清單（帶深度與範圍）、找某段落屬於哪個科 */
+const sk = s => s.split("-").map(Number);
+const cmpSeg = (a, b) => { const x = sk(a), y = sk(b); return x[0] - y[0] || x[1] - y[1]; };
+let FLAT = null;
+function kpFlat() {
+  if (FLAT) return FLAT;
+  FLAT = [];
+  const walk = (nodes, d, trunk) => nodes.forEach(n => { const [c, t, s, k] = n; const e = { c, t, s, d, node: n }; e.trunk = d === 0 ? e : trunk; FLAT.push(e); walk(k, d + 1, e.trunk); });
+  for (const b of IDX.books) if (b.kepan) walk(b.kepan, 0, null);
+  FLAT.forEach((e, i) => { const nx = FLAT.slice(i + 1).find(x => x.d <= e.d); e.end = nx ? nx.s : null; });
+  return FLAT;
+}
+const kpOf = n => kpFlat().find(e => e.node === n);
+const inRange = (seg, e) => cmpSeg(seg, e.s) >= 0 && (!e.end || cmpSeg(seg, e.end) < 0);
+function kpHere(seg) { let h = null; for (const e of kpFlat()) if (cmpSeg(e.s, seg) <= 0) h = e; return h; }
+function trunkOf(seg) { const h = kpHere(seg); return h ? h.trunk : null; }
+function kpNotes(e) { let n = 0; for (const [k, a] of Object.entries(S.notes)) if (inRange(k, e)) n += a.length; return n; }
+function volsOf(e) { const a = sk(e.s)[0], z = e.end ? sk(e.end)[0] - (sk(e.end)[1] === 1 ? 1 : 0) : allVols().at(-1).vol; return allVols().filter(v => v.vol >= a && v.vol <= z); }
+/* 畫一棵科判樹；openDepth：這個深度以內預設展開；here：目前讀到的段落（標出位置並展開那一路） */
+function kpTree(nodes, d, opt) {
+  let h = `<ul class="kp">`;
+  for (const n of nodes) {
+    const [c, t, s, k] = n, e = kpOf(n), cnt = kpNotes(e), v = sk(s)[0];
+    const onPath = opt.here && inRange(opt.here, e);
+    const isHere = opt.here && kpHere(opt.here) === e;
+    const a = `<a href="#/v/${v}/${s}"${isHere ? ' class="here"' : ""}>${c ? `<span class="c">${esc(c)}</span>` : ""}<span>${esc(t)}</span>${cnt ? `<span class="cnt">筆記 ${cnt}</span>` : ""}</a>`;
+    if (k.length) h += `<li><details${d < opt.openDepth || onPath ? " open" : ""}><summary>${a}</summary>${kpTree(k, d + 1, opt)}</details></li>`;
+    else h += `<li>${a}</li>`;
+  }
+  return h + `</ul>`;
+}
+function trunksHTML(opt) {
+  let h = `<div class="trunks">`;
+  for (const b of IDX.books) for (const n of b.kepan || []) {
+    const [c, t, s, k] = n, e = kpOf(n), vs = volsOf(e), cnt = kpNotes(e);
+    const open = opt.here ? inRange(opt.here, e) : false;
+    const sub = [vs.length > 1 ? `${vs[0].title}～${vs.at(-1).title}` : (vs[0] ? vs[0].title : ""), cnt ? `筆記 ${cnt} 則` : ""].filter(Boolean).join("・");
+    h += `<details class="trunk"${open ? " open" : ""}><summary><span class="tt"><b>${esc(t)}</b><small>${esc(sub)}</small></span><a class="go" href="#/v/${sk(s)[0]}/${s}">從頭讀</a><span class="chev">›</span></summary>${kpTree(k, 0, opt)}</details>`;
+  }
+  return h + `</div>`;
+}
+async function loadVol(v) { return VOL[v] || (VOL[v] = await getJSON(`data/v${String(v).padStart(2, "0")}.json`)); }
+
+/* ---------- 路由：#/  #/v/9  #/v/9/9-12  #/notes ---------- */
+function route() {
+  const h = location.hash.replace(/^#\/?/, "").split("/");
+  closeToc();
+  if (h[0] === "v" && h[1]) return showVol(+h[1], h[2]);
+  if (h[0] === "notes") return showNotes();
+  return showHome();
+}
+addEventListener("hashchange", route);
+
+function setBar(html) { $("#bar").innerHTML = html; }
+function applyPrefs() {
+  document.documentElement.style.setProperty("--fs", S.prefs.fs + "px");
+  document.body.classList.toggle("noann", !S.prefs.ann);
+  document.body.classList.toggle("nobh", !S.prefs.bh);
+}
+
+/* ---------- 首頁 ---------- */
+function legend() {
+  return `<div class="legend" aria-label="四家箋註的顏色">
+    <span><i class="m ba"></i>巴梭法王</span><span><i class="m yu"></i>語王堅穩尊者</span>
+    <span><i class="m mi"></i>妙音笑大師</span><span><i class="m jh"></i>札帝格西</span></div>`;
+}
+function showHome() {
+  document.title = "四家合註";
+  setBar(`<a class="ib" href="../" aria-label="回燈燈相續首頁">${ICON.home}</a><h1>四家合註</h1><a class="ib" href="#/notes">我的筆記</a>`);
+  const last = S.last && volInfo(S.last.vol);
+  let h = `<section class="hero"><div class="eyebrow">菩提道次第廣論</div><h2>四家合註</h2>
+    <p>原文照月光藏的排法：黑字是《廣論》本文，彩色是四家箋註。每一段下面可以寫筆記：法師的提醒、自己的心得或疑惑。</p>${legend()}</section>`;
+  if (last) { const hn = S.last.seg && kpHere(S.last.seg), tr = hn && hn.trunk;
+    h += `<a class="cont" href="#/v/${last.vol}/${S.last.seg || ""}"><span><b>接著讀・${esc(tr ? tr.t : last.title)}</b><small>${esc(hn && hn !== tr ? (hn.c ? hn.c + " " : "") + hn.t : last.title)}</small></span><i>›</i></a>`; }
+  for (const b of IDX.books) {
+    h += `<div class="sec-h">${esc(b.title)}・依科判</div>${trunksHTML({ openDepth: 2, here: S.last && S.last.seg })}`;
+    h += `<details class="vols-sec"><summary>依卷次（月光藏卷六～卷十一）›</summary><ul class="vols">`;
+    for (const v of b.vols) {
+      const n = noteCount(v.vol);
+      const sub = [`${v.segs} 段`, v.bh ? `白話 ${v.bh} 段` : "", n ? `筆記 ${n} 則` : ""].filter(Boolean).join("・");
+      h += `<li><a href="#/v/${v.vol}"><span class="vn">${esc(v.title)}</span><span class="vt"><b>${esc(v.heads.join("・") || "（續）" + esc(prevHead(v.vol)))}</b><small>${sub}</small></span><span class="chev">›</span></a></li>`;
+    }
+    h += `</ul></details>`;
+  }
+  h += `<details class="fine"><summary>資料來源與版權</summary>
+    <p>原文：大慈恩譯經基金會「大慈恩月光藏」《菩提道次第廣論四家合註》（B000029），${allVols().map(v => `${esc(v.title)} v${esc(v.version)}（${esc((v.timestamp || "").slice(0, 10))}）`).join("、")}。https://amec.amrtf.org/reader/B000029</p>
+    <p>白話：《菩提道次第廣論四家合註白話校註集》第二冊（福智文化）的「語譯」，由掃描本以 OCR 辨識，部分段落經人工校對，可能仍有少量錯字，請以書本為準。</p><p>科判：依通行科判（法尊法師本）整理，主幹用學習單元。</p>
+    <p>本網站上刊載之所有內容，均受加拿大著作權法、國際著作權法及其他相關法律的保障，屬「大慈恩譯經基金會」或合法授權本基金會使用的其他權利人所有。本資料庫之使用限於個人或團體非營利性用途。……使用者應於使用本資料庫之成品附上本聲明及版本資訊。（節錄自大慈恩月光藏著作權聲明）</p></details>`;
+  $("#app").innerHTML = h;
+  scrollTo(0, 0);
+}
+function prevHead(v) { const vs = allVols(); for (let i = vs.findIndex(x => x.vol === v) - 1; i >= 0; i--) if (vs[i].heads.length) return vs[i].heads.at(-1); return ""; }
+
+/* ---------- 讀一卷 ---------- */
+function barTitle(seg, info) { const tr = trunkOf(seg); return `${tr ? tr.t : (info.heads[0] || prevHead(info.vol))}・${info.title}`; }
+let CUR = null; // {vol, data}
+let editing = null; // {seg, idx(-1=new), type, q}
+async function showVol(v, seg) {
+  const info = volInfo(v);
+  if (!info) return showHome();
+  setBar(`<a class="ib" href="#/" aria-label="回四家合註目錄">${ICON.back}</a><h1 id="vt">${esc(barTitle(seg || v + "-1", info))}</h1>
+    <button class="ib" data-act="ann" aria-pressed="${!S.prefs.ann}" title="只看黑字本文">本論</button>
+    ${info.bh ? `<button class="ib" data-act="bh" aria-pressed="${S.prefs.bh}" title="顯示白話">白話</button>` : ""}
+    <button class="ib" data-act="font" aria-label="字級">字</button>
+    <button class="ib" data-act="toc" aria-label="目錄">${ICON.toc}</button>`);
+  if (!CUR || CUR.vol !== v) {
+    $("#app").innerHTML = `<p class="empty">載入中…</p>`;
+    let data; try { data = await loadVol(v); } catch (e) { $("#app").innerHTML = `<p class="empty">讀不到這一卷（${esc(e.message)}）。連上網路後再試一次。</p>`; return; }
+    CUR = { vol: v, data };
+    document.title = `${info.title}・四家合註`;
+    renderVol();
+  }
+  const target = seg && document.getElementById("s" + seg);
+  if (target) target.scrollIntoView({ block: "start" }); else if (!seg) scrollTo(0, 0);
+}
+function renderVol() {
+  const { vol, data } = CUR, info = volInfo(vol);
+  const vs = allVols(), i = vs.findIndex(x => x.vol === vol), prev = vs[i - 1], next = vs[i + 1];
+  let h = `<div class="vhead"><div class="eyebrow">${esc(info.book.title)}</div><h2>${esc(info.title)}</h2></div>`;
+  if (!data.items.some(x => x.h)) h += `<p class="hint">接續上一卷「${esc(prevHead(vol))}」。</p>`;
+  h += `<p class="hint">選取原文中的幾個字再按「筆記」，筆記會引用那幾個字並在原文標出來。</p>`;
+  for (const it of data.items) {
+    if (it.h) { h += `<h3 class="h2">${esc(it.h)}</h3>`; continue; }
+    h += `<section class="seg" id="s${it.id}" data-seg="${it.id}">${segInner(it)}</section>`;
+  }
+  h += `<nav class="pager">${prev ? `<a class="btn" href="#/v/${prev.vol}">‹ ${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="#/v/${next.vol}">${esc(next.title)} ›</a>` : ""}</nav>`;
+  $("#app").innerHTML = h;
+  for (const it of data.items) if (it.id) highlight(it.id);
+  observe();
+}
+function segInner(it) {
+  const notes = S.notes[it.id] || [];
+  let h = `<p class="txt">${it.t}</p>`;
+  for (const b of it.bh || []) h += `<div class="bh"><div class="bh-h"><b>白話</b>${b.p ? `<span>白話校註集 第二冊 p.${b.p}</span>` : ""}</div>${b.t.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join("")}</div>`;
+  h += `<div class="notes">`;
+  notes.forEach((n, k) => {
+    if (editing && editing.seg === it.id && editing.idx === k) { h += editor(); return; }
+    h += `<div class="note ${n.type}"><div class="note-h"><span class="tag">${TNAME[n.type] || "筆記"}</span><span>${esc((n.at || "").slice(0, 10))}</span>
+      <button class="ib" data-act="edit" data-k="${k}">修改</button></div>${n.q ? `<q>${esc(n.q)}</q>` : ""}${n.text ? `<p>${esc(n.text)}</p>` : ""}</div>`;
+  });
+  if (editing && editing.seg === it.id && editing.idx === -1) h += editor();
+  h += `</div>`;
+  if (!(editing && editing.seg === it.id)) h += `<div class="seg-act"><button class="ib" data-act="note" aria-label="在這段寫筆記">${ICON.pen}<span>筆記</span></button></div>`;
+  return h;
+}
+function editor() {
+  const e = editing;
+  return `<div class="ed" role="group" aria-label="寫筆記">
+    <div class="types">${TYPES.map(([k, t]) => `<button data-act="type" data-t="${k}" aria-pressed="${e.type === k}">${t}</button>`).join("")}</div>
+    ${e.q ? `<div class="qrow">引用<q>${esc(e.q)}</q><button class="ib" data-act="unq" aria-label="不引用">✕</button></div>` : ""}
+    <textarea id="ta" placeholder="${e.type === "t1" ? "法師在這段提醒了什麼？" : e.type === "t3" ? "哪裡讀不懂、想請問的？" : "讀這段的心得"}">${esc(e.text || "")}</textarea>
+    <div class="row">${e.idx >= 0 ? `<button class="btn ghost" data-act="del">刪除</button>` : ""}<button class="btn" data-act="cancel">取消</button><button class="btn primary" data-act="save">存起來</button></div></div>`;
+}
+function rerenderSeg(id) {
+  const el = document.getElementById("s" + id); if (!el) return;
+  const it = CUR.data.items.find(x => x.id === id);
+  el.innerHTML = segInner(it); highlight(id);
+}
+/* 把筆記引用的字在原文標出來（第一次出現的地方） */
+function highlight(id) {
+  const notes = (S.notes[id] || []).filter(n => n.q);
+  if (!notes.length) return;
+  const p = document.querySelector(`#s${CSS.escape(id)} .txt`); if (!p) return;
+  for (const n of notes) markText(p, n.q);
+}
+function markText(root, q) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; let full = "";
+  while (walker.nextNode()) { const t = walker.currentNode; nodes.push([t, full.length]); full += t.data; }
+  const at = full.indexOf(q); if (at < 0) return;
+  const end = at + q.length;
+  for (const [t, off] of nodes) {
+    const a = Math.max(at, off), b = Math.min(end, off + t.data.length);
+    if (a >= b) continue;
+    const r = document.createRange(); r.setStart(t, a - off); r.setEnd(t, b - off);
+    const m = document.createElement("mark"); r.surroundContents(m);
+  }
+}
+/* 記住讀到哪一段 */
+let io = null;
+function observe() {
+  io && io.disconnect();
+  io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) { S.last = { vol: CUR.vol, seg: e.target.dataset.seg }; const vt = document.getElementById("vt"); if (vt) vt.textContent = barTitle(S.last.seg, volInfo(CUR.vol)); clearTimeout(observe.t); observe.t = setTimeout(save, 600); }
+  }, { rootMargin: "-80px 0px -70% 0px" });
+  document.querySelectorAll(".seg").forEach(s => io.observe(s));
+}
+
+/* ---------- 目錄 ---------- */
+function openToc() {
+  const v = CUR.vol, info = volInfo(v);
+  const here = (S.last && S.last.vol === v && S.last.seg) || v + "-1";
+  let h = `<h3>科判</h3><div class="vsel">${allVols().map(x => `<button data-act="goto-vol" data-v="${x.vol}" aria-current="${x.vol === v}">${esc(x.title)}</button>`).join("")}</div>`;
+  h += `<div class="kp-wrap">${trunksHTML({ openDepth: 0, here })}</div>`;
+  $("#toc").innerHTML = h;
+  const cur = document.querySelector("#toc a.here"); if (cur) setTimeout(() => cur.scrollIntoView({ block: "center" }), 0);
+  $("#drawer").classList.add("open");
+}
+function closeToc() { $("#drawer").classList.remove("open"); }
+
+/* ---------- 我的筆記 ---------- */
+async function showNotes() {
+  document.title = "我的筆記・四家合註";
+  setBar(`<a class="ib" href="#/" aria-label="回四家合註目錄">${ICON.back}</a><h1>我的筆記</h1>`);
+  const keys = Object.keys(S.notes).filter(k => S.notes[k].length).sort((a, b) => { const [x1, y1] = a.split("-").map(Number), [x2, y2] = b.split("-").map(Number); return x1 - x2 || y1 - y2; });
+  let h = `<section class="hero"><h2>我的筆記</h2><p>共 ${allNotes()} 則。筆記只存在這支手機的瀏覽器裡，換手機前請先下載備份。</p>
+    <div class="tools"><button class="btn primary" data-act="export">下載備份</button><button class="btn" data-act="import">從備份還原</button><button class="btn" data-act="copy">複製成文字</button></div></section>`;
+  if (!keys.length) h += `<p class="empty">還沒有筆記。讀原文時按段落下面的「筆記」就能寫。</p>`;
+  h += `<div class="mylist">`;
+  for (const k of keys) {
+    const v = +k.split("-")[0], info = volInfo(v);
+    h += `<div class="item"><a class="where" href="#/v/${v}/${k}">${esc(info ? info.title : "")}・第 ${k.split("-")[1]} 段 ›</a>`;
+    for (const n of S.notes[k]) h += `<div class="note ${n.type}"><div class="note-h"><span class="tag">${TNAME[n.type] || "筆記"}</span><span>${esc((n.at || "").slice(0, 10))}</span></div>${n.q ? `<q>${esc(n.q)}</q>` : ""}${n.text ? `<p>${esc(n.text)}</p>` : ""}</div>`;
+    h += `</div>`;
+  }
+  $("#app").innerHTML = h + `</div>`;
+  scrollTo(0, 0);
+}
+function notesAsText() {
+  const out = ["四家合註・我的筆記", ""];
+  const keys = Object.keys(S.notes).filter(k => S.notes[k].length).sort((a, b) => { const [x1, y1] = a.split("-").map(Number), [x2, y2] = b.split("-").map(Number); return x1 - x2 || y1 - y2; });
+  for (const k of keys) {
+    const info = volInfo(+k.split("-")[0]);
+    out.push(`【${info ? info.title : ""} 第 ${k.split("-")[1]} 段】`);
+    for (const n of S.notes[k]) out.push(`（${TNAME[n.type] || "筆記"}）${n.q ? "「" + n.q + "」" : ""}${n.text}`);
+    out.push("");
+  }
+  return out.join("\n");
+}
+
+/* ---------- 操作 ---------- */
+let pendingQ = "";
+// 手機上按按鈕時選取會消失，所以在按下去的那一刻先記住選了哪些字
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest('[data-act="note"]'); if (!b) return;
+  const sel = getSelection(); const seg = b.closest(".seg");
+  pendingQ = (sel && !sel.isCollapsed && seg && seg.contains(sel.anchorNode)) ? sel.toString().replace(/\s+/g, "").slice(0, 80) : "";
+}, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, segEl = b.closest(".seg"), id = segEl && segEl.dataset.seg;
+  if (act === "toc") return openToc();
+  if (act === "close-toc") return closeToc();
+  if (act === "goto-vol") { location.hash = `#/v/${b.dataset.v}`; return; }
+  if (act === "ann") { S.prefs.ann = !S.prefs.ann; save(); applyPrefs(); b.setAttribute("aria-pressed", !S.prefs.ann); toast(S.prefs.ann ? "顯示四家箋註" : "只看黑字本文"); return; }
+  if (act === "bh") { S.prefs.bh = !S.prefs.bh; save(); applyPrefs(); b.setAttribute("aria-pressed", S.prefs.bh); return; }
+  if (act === "font") { const f = [16, 18, 20, 22]; S.prefs.fs = f[(f.indexOf(S.prefs.fs) + 1) % f.length]; save(); applyPrefs(); toast(`字級 ${S.prefs.fs}`); return; }
+  if (act === "note") { const prev = editing && editing.seg; editing = { seg: id, idx: -1, type: "t2", q: pendingQ, text: "" }; if (prev && prev !== id) rerenderSeg(prev); rerenderSeg(id); getSelection().removeAllRanges(); setTimeout(() => { const t = $("#ta"); t && t.focus(); }, 30); return; }
+  if (act === "edit") { const n = S.notes[id][+b.dataset.k]; const prev = editing && editing.seg; editing = { seg: id, idx: +b.dataset.k, type: n.type, q: n.q, text: n.text }; if (prev && prev !== id) rerenderSeg(prev); rerenderSeg(id); return; }
+  if (act === "type") { editing.text = $("#ta").value; editing.type = b.dataset.t; rerenderSeg(id); return; }
+  if (act === "unq") { editing.text = $("#ta").value; editing.q = ""; rerenderSeg(id); return; }
+  if (act === "cancel") { editing = null; rerenderSeg(id); return; }
+  if (act === "save") {
+    const text = $("#ta").value.trim();
+    if (!text && !editing.q) { toast("先寫幾個字"); return; }
+    const arr = S.notes[id] || (S.notes[id] = []);
+    const n = { type: editing.type, q: editing.q || "", text, at: new Date().toISOString() };
+    if (editing.idx >= 0) arr[editing.idx] = Object.assign(arr[editing.idx], n); else arr.push(n);
+    editing = null; save(); rerenderSeg(id); toast("存好了"); return;
+  }
+  if (act === "del") { if (!confirm("刪除這則筆記？")) return; S.notes[id].splice(editing.idx, 1); if (!S.notes[id].length) delete S.notes[id]; editing = null; save(); rerenderSeg(id); return; }
+  if (act === "export") {
+    const blob = new Blob([JSON.stringify({ app: "四家合註筆記", v: 1, notes: S.notes }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "四家合註筆記-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); return;
+  }
+  if (act === "import") { $("#upfile").click(); return; }
+  if (act === "copy") { navigator.clipboard.writeText(notesAsText()).then(() => toast("已複製，可以貼到 LINE 或記事本"), () => toast("複製失敗")); return; }
+});
+$("#upfile").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const o = JSON.parse(r.result); if (!o.notes) throw 0;
+      // 合併：同一段的筆記，備份裡有而這裡沒有的（以時間判斷）加進來
+      let add = 0;
+      for (const [k, arr] of Object.entries(o.notes)) {
+        const mine = S.notes[k] || (S.notes[k] = []);
+        for (const n of arr) if (!mine.some(m => m.at === n.at)) { mine.push(n); add++; }
+      }
+      save(); toast(`還原了 ${add} 則筆記`); route();
+    } catch (err) { toast("格式不對，請用這裡下載的備份檔"); }
+  };
+  r.readAsText(f); e.target.value = "";
+});
+addEventListener("keydown", e => { if (e.key === "Escape") closeToc(); });
+
+(async () => {
+  applyPrefs();
+  try { IDX = await getJSON("data/index.json"); }
+  catch (e) { $("#app").innerHTML = `<p class="empty">讀不到資料（${esc(e.message)}）。</p>`; return; }
+  route();
+})();
+</script>
+</body>
+</html>
