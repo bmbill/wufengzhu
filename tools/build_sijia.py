@@ -160,6 +160,10 @@ def attach_yiyi(all_items):
         page = owner[k][0][1]
         parts = split_yiyi(text, [stext[i] for i in group]) if len(group) > 1 else [text]
         for i, part in zip(group, parts):
+            # 白話開頭「第科、」漏了數字（上標小字沒辨識到）：照原文段開頭的「第N、」補
+            m = re.match(r"^(第[一二三四五六七八九十]+)", stext[i])
+            if m and re.match(r"^\s*第科", part):
+                part = re.sub(r"^(\s*)第科", lambda x: x.group(1) + m.group(1) + "科", part, count=1)
             if part.strip():
                 segs[i].setdefault("bh", []).append({"t": part.strip(), "p": page, **({"ok": 1} if ok else {})})
         prev = k
