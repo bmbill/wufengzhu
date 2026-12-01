@@ -198,6 +198,11 @@ def attach_yiyi(all_items):
         ok = all(o for _, _, o in owner[k])          # 人工校對過的語譯
         page = owner[k][0][1]
         parts = split_yiyi(text, [stext[i] for i in group]) if len(group) > 1 else [text]
+        # 切點常落在科名標題之後：某份白話尾巴只剩「第二科、依據：」這種標題，就移到下一份開頭
+        for j in range(len(parts) - 1):
+            m = re.search(r"(\n?[-]*第[一二三四五六七八九十]+科[^。！？：\n]{0,30}：[-]*)\s*$", parts[j])
+            if m and len(norm(parts[j][:m.start()])) > 10:
+                parts[j], parts[j + 1] = parts[j][:m.start()], m.group(1).lstrip("\n") + parts[j + 1]
         for i, part in zip(group, parts):
             # 白話開頭「第科、」漏了數字（上標小字沒辨識到）：照原文段開頭的「第N、」補
             m = re.match(r"^(第[一二三四五六七八九十]+)", stext[i])
