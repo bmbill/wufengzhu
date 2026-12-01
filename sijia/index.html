@@ -85,6 +85,7 @@ a{color:var(--accent)}
 .kp a:hover{background:var(--accent-tint)}
 .kp .c{flex:none;font-size:12px;color:var(--faint);font-family:var(--f-sans)}
 .kp .cnt{flex:none;font-size:11.5px;color:var(--t2)}
+.kp .pg{flex:none;margin-left:auto;font-size:11px;color:var(--faint);font-family:var(--f-sans);padding-left:6px}
 .kp a.here{color:var(--accent);font-weight:700}
 .panel .kp-wrap{padding:6px 12px 0 8px}
 .panel .trunk>summary{min-height:52px;padding:10px 4px}
@@ -136,6 +137,12 @@ i.m.mi::before{content:"妙";background:var(--mi)} i.m.jh::before{content:"札";
 .bh{margin:8px 0 6px;border-radius:12px;background:var(--bh-bg);padding:12px 14px}
 .bh-h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
 .bh-h b{color:var(--accent)}
+.bh-h .st{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--rule);color:var(--muted)}
+.bh-h .st.ok{background:color-mix(in srgb,var(--yu) 16%,transparent);color:var(--yu)}
+.bh-h .st.me{background:var(--accent-tint);color:var(--accent)}
+.bh-h .ib{margin-left:auto;height:30px;min-width:30px;font-size:12.5px;color:var(--accent)}
+.bh textarea{width:100%;margin-top:8px;min-height:180px;border:1px solid var(--control);border-radius:10px;padding:10px;font:16px/1.75 var(--f-kai);background:var(--paper);color:var(--ink);resize:vertical}
+.bh .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
 .bh p{margin:6px 0 0;font-family:var(--f-kai);font-size:calc(var(--fs) - 1px);line-height:1.85;text-align:justify}
 .nobh .bh{display:none}
 
@@ -238,10 +245,10 @@ function volsOf(e) { const a = sk(e.s)[0], z = e.end ? sk(e.end)[0] - (sk(e.end)
 function kpTree(nodes, d, opt) {
   let h = `<ul class="kp">`;
   for (const n of nodes) {
-    const [c, t, s, k] = n, e = kpOf(n), cnt = kpNotes(e), v = sk(s)[0];
+    const [c, t, s, k, pg] = n, e = kpOf(n), cnt = kpNotes(e), v = sk(s)[0];
     const onPath = opt.here && inRange(opt.here, e);
     const isHere = opt.here && kpHere(opt.here) === e;
-    const a = `<a href="#/v/${v}/${s}"${isHere ? ' class="here"' : ""}>${c ? `<span class="c">${esc(c)}</span>` : ""}<span>${esc(t)}</span>${cnt ? `<span class="cnt">筆記 ${cnt}</span>` : ""}</a>`;
+    const a = `<a href="#/v/${v}/${s}"${isHere ? ' class="here"' : ""}>${c ? `<span class="c">${esc(c)}</span>` : ""}<span>${esc(t)}</span>${cnt ? `<span class="cnt">筆記 ${cnt}</span>` : ""}${pg ? `<span class="pg" title="白話校註集第二冊頁碼">${pg}</span>` : ""}</a>`;
     if (k.length) h += `<li><details${d < opt.openDepth || onPath ? " open" : ""}><summary>${a}</summary>${kpTree(k, d + 1, opt)}</details></li>`;
     else h += `<li>${a}</li>`;
   }
@@ -250,9 +257,9 @@ function kpTree(nodes, d, opt) {
 function trunksHTML(opt) {
   let h = `<div class="trunks">`;
   for (const b of IDX.books) for (const n of b.kepan || []) {
-    const [c, t, s, k] = n, e = kpOf(n), vs = volsOf(e), cnt = kpNotes(e);
+    const [c, t, s, k, pg, full] = n, e = kpOf(n), vs = volsOf(e), cnt = kpNotes(e);
     const open = opt.here ? inRange(opt.here, e) : false;
-    const sub = [vs.length > 1 ? `${vs[0].title}～${vs.at(-1).title}` : (vs[0] ? vs[0].title : ""), cnt ? `筆記 ${cnt} 則` : ""].filter(Boolean).join("・");
+    const sub = [full, vs.length > 1 ? `${vs[0].title}～${vs.at(-1).title}` : (vs[0] ? vs[0].title : ""), pg ? `書頁 ${pg}` : "", cnt ? `筆記 ${cnt} 則` : ""].filter(Boolean).join("・");
     h += `<details class="trunk"${open ? " open" : ""}><summary><span class="tt"><b>${esc(t)}</b><small>${esc(sub)}</small></span><a class="go" href="#/v/${sk(s)[0]}/${s}">從頭讀</a><span class="chev">›</span></summary>${kpTree(k, 0, opt)}</details>`;
   }
   return h + `</div>`;
@@ -302,7 +309,7 @@ function showHome() {
   }
   h += `<details class="fine"><summary>資料來源與版權</summary>
     <p>原文：大慈恩譯經基金會「大慈恩月光藏」《菩提道次第廣論四家合註》（B000029），${allVols().map(v => `${esc(v.title)} v${esc(v.version)}（${esc((v.timestamp || "").slice(0, 10))}）`).join("、")}。https://amec.amrtf.org/reader/B000029</p>
-    <p>白話：《菩提道次第廣論四家合註白話校註集》第二冊（福智文化）的「語譯」，由掃描本以 OCR 辨識，部分段落經人工校對，可能仍有少量錯字，請以書本為準。</p><p>科判：依通行科判（法尊法師本）整理，主幹用學習單元。</p>
+    <p>白話：《菩提道次第廣論四家合註白話校註集》第二冊（福智文化）的「語譯」，由掃描本以 OCR 辨識，部分段落經人工校對，可能仍有少量錯字，請以書本為準。</p><p>科判：依《白話校註集》第二冊卷首的科判表（OCR 辨識後對照掃描頁校過），右邊的數字是書頁碼；主幹用學習單元。</p>
     <p>本網站上刊載之所有內容，均受加拿大著作權法、國際著作權法及其他相關法律的保障，屬「大慈恩譯經基金會」或合法授權本基金會使用的其他權利人所有。本資料庫之使用限於個人或團體非營利性用途。……使用者應於使用本資料庫之成品附上本聲明及版本資訊。（節錄自大慈恩月光藏著作權聲明）</p></details>`;
   $("#app").innerHTML = h;
   scrollTo(0, 0);
@@ -313,6 +320,7 @@ function prevHead(v) { const vs = allVols(); for (let i = vs.findIndex(x => x.vo
 function barTitle(seg, info) { const tr = trunkOf(seg); return `${tr ? tr.t : (info.heads[0] || prevHead(info.vol))}・${info.title}`; }
 let CUR = null; // {vol, data}
 let editing = null; // {seg, idx(-1=new), type, q}
+let fixing = null;  // 正在校正白話的段落代號
 async function showVol(v, seg) {
   const info = volInfo(v);
   if (!info) return showHome();
@@ -349,7 +357,15 @@ function renderVol() {
 function segInner(it) {
   const notes = S.notes[it.id] || [];
   let h = `<p class="txt">${it.t}</p>`;
-  for (const b of it.bh || []) h += `<div class="bh"><div class="bh-h"><b>白話</b>${b.p ? `<span>白話校註集 第二冊 p.${b.p}</span>` : ""}</div>${b.t.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join("")}</div>`;
+  if (it.bh && it.bh.length) {
+    const mine = S.fix && S.fix[it.id], txt = mine != null ? mine : it.bh.map(b => b.t).join("\n"), p = it.bh[0].p;
+    const st = mine != null ? `<span class="st me">我校正過</span>` : it.bh.every(b => b.ok) ? `<span class="st ok">已校對</span>` : `<span class="st" title="掃描本 OCR 辨識，可能有錯字">OCR</span>`;
+    h += `<div class="bh"><div class="bh-h"><b>白話</b>${p ? `<span>白話校註集 第二冊 p.${p}</span>` : ""}${st}${fixing === it.id ? "" : `<button class="ib" data-act="fix" aria-label="校正這段白話的錯字">校正</button>`}</div>`;
+    if (fixing === it.id) h += `<textarea id="fixta" aria-label="校正白話">${esc(txt)}</textarea><p class="hint">照書上改錯字就好，換行代表分段。存起來後只在這支手機看得到；到「我的筆記」按「匯出白話校正」傳給整理的人，就會更新到網站上。</p>
+      <div class="row">${mine != null ? `<button class="btn ghost" data-act="fix-reset">還原成原本的</button>` : ""}<button class="btn" data-act="fix-cancel">取消</button><button class="btn primary" data-act="fix-save">存起來</button></div>`;
+    else h += txt.split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("");
+    h += `</div>`;
+  }
   h += `<div class="notes">`;
   notes.forEach((n, k) => {
     if (editing && editing.seg === it.id && editing.idx === k) { h += editor(); return; }
@@ -422,7 +438,9 @@ async function showNotes() {
   setBar(`<a class="ib" href="#/" aria-label="回四家合註目錄">${ICON.back}</a><h1>我的筆記</h1>`);
   const keys = Object.keys(S.notes).filter(k => S.notes[k].length).sort((a, b) => { const [x1, y1] = a.split("-").map(Number), [x2, y2] = b.split("-").map(Number); return x1 - x2 || y1 - y2; });
   let h = `<section class="hero"><h2>我的筆記</h2><p>共 ${allNotes()} 則。筆記只存在這支手機的瀏覽器裡，換手機前請先下載備份。</p>
-    <div class="tools"><button class="btn primary" data-act="export">下載備份</button><button class="btn" data-act="import">從備份還原</button><button class="btn" data-act="copy">複製成文字</button></div></section>`;
+    <div class="tools"><button class="btn primary" data-act="export">下載備份</button><button class="btn" data-act="import">從備份還原</button><button class="btn" data-act="copy">複製成文字</button></div>
+    <p class="hint" style="margin-top:14px">白話是掃描本 OCR 辨識的，有錯字可以在段落的白話上按「校正」直接改。已校正 ${Object.keys(S.fix || {}).length} 段。</p>
+    <div class="tools"><button class="btn" data-act="export-fix">匯出白話校正</button></div></section>`;
   if (!keys.length) h += `<p class="empty">還沒有筆記。讀原文時按段落下面的「筆記」就能寫。</p>`;
   h += `<div class="mylist">`;
   for (const k of keys) {
@@ -477,8 +495,24 @@ document.addEventListener("click", e => {
     editing = null; save(); rerenderSeg(id); toast("存好了"); return;
   }
   if (act === "del") { if (!confirm("刪除這則筆記？")) return; S.notes[id].splice(editing.idx, 1); if (!S.notes[id].length) delete S.notes[id]; editing = null; save(); rerenderSeg(id); return; }
+  if (act === "fix") { const prev = fixing; fixing = id; if (prev && prev !== id) rerenderSeg(prev); rerenderSeg(id); setTimeout(() => { const t = $("#fixta"); t && t.focus(); }, 30); return; }
+  if (act === "fix-cancel") { fixing = null; rerenderSeg(id); return; }
+  if (act === "fix-reset") { if (S.fix) delete S.fix[id]; fixing = null; save(); rerenderSeg(id); toast("已還原"); return; }
+  if (act === "fix-save") {
+    const v = $("#fixta").value.replace(/\r/g, "").replace(/\n{2,}/g, "\n").trim();
+    const it = CUR.data.items.find(x => x.id === id), orig = (it.bh || []).map(b => b.t).join("\n");
+    S.fix = S.fix || {};
+    if (v === orig || !v) delete S.fix[id]; else S.fix[id] = v;
+    fixing = null; save(); rerenderSeg(id); toast(S.fix[id] ? "存好了，記得匯出白話校正" : "沒有改動"); return;
+  }
+  if (act === "export-fix") {
+    const n = Object.keys(S.fix || {}).length;
+    if (!n) { toast("還沒有校正過的白話"); return; }
+    const blob = new Blob([JSON.stringify(S.fix, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "四家合註白話校正-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); return;
+  }
   if (act === "export") {
-    const blob = new Blob([JSON.stringify({ app: "四家合註筆記", v: 1, notes: S.notes }, null, 1)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: "四家合註筆記", v: 1, notes: S.notes, fix: S.fix || {} }, null, 1)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "四家合註筆記-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); return;
   }
   if (act === "import") { $("#upfile").click(); return; }
@@ -496,6 +530,7 @@ $("#upfile").addEventListener("change", e => {
         const mine = S.notes[k] || (S.notes[k] = []);
         for (const n of arr) if (!mine.some(m => m.at === n.at)) { mine.push(n); add++; }
       }
+      if (o.fix) { S.fix = Object.assign(S.fix || {}, o.fix); }
       save(); toast(`還原了 ${add} 則筆記`); route();
     } catch (err) { toast("格式不對，請用這裡下載的備份檔"); }
   };
