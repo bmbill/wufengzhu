@@ -141,6 +141,9 @@ i.m.mi::before{content:"妙";background:var(--mi)} i.m.jh::before{content:"札";
 .bh-h .st.ok{background:color-mix(in srgb,var(--yu) 16%,transparent);color:var(--yu)}
 .bh-h .st.me{background:var(--accent-tint);color:var(--accent)}
 .bh-h .ib{margin-left:auto;height:30px;min-width:30px;font-size:12.5px;color:var(--accent)}
+.bh .k1,.bh .k2,.bh .k3,.bh .k4{font-size:.86em}
+.bh .k1{color:var(--ba)} .bh .k2{color:var(--yu)} .bh .k3{color:var(--mi)} .bh .k4{color:var(--jh)}
+.noann .bh .k1,.noann .bh .k2,.noann .bh .k3,.noann .bh .k4{display:none}
 .bh u.sus{text-decoration:underline wavy color-mix(in srgb,var(--ba) 70%,transparent);text-underline-offset:4px;cursor:help}
 .bh textarea{width:100%;margin-top:8px;min-height:180px;border:1px solid var(--control);border-radius:10px;padding:10px;font:16px/1.75 var(--f-kai);background:var(--paper);color:var(--ink);resize:vertical}
 .bh .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
@@ -355,6 +358,26 @@ function renderVol() {
   for (const it of data.items) if (it.id) highlight(it.id);
   observe();
 }
+/* 白話裡的記號：\ue011～\ue014 箋註（巴語妙札）開始、\ue010 結束；\ue000 下一個字是可疑字 */
+const plainBh = t => t.replace(/[\ue000\ue010-\ue014]/g, "");
+function renderBh(t) {
+  let out = "", cur = 0, para = "", sus = false;
+  const open = () => cur ? `<span class="k${cur}">` : "", close = () => cur ? "</span>" : "";
+  const flush = () => { if (para.replace(/<[^>]+>/g, "").trim()) out += `<p>${para}${close()}</p>`; para = open(); };
+  para = "";
+  for (const ch of t) {
+    const c = ch.charCodeAt(0);
+    if (c >= 0xe011 && c <= 0xe014) { para += close(); cur = c - 0xe010; para += open(); continue; }
+    if (c === 0xe010) { para += close(); cur = 0; continue; }
+    if (c === 0xe000) { sus = true; continue; }
+    if (ch === "\n") { flush(); continue; }
+    const e = esc(ch);
+    para += sus ? `<u class="sus" title="幾套辨識讀得不一樣，可能是錯字">${e}</u>` : e;
+    sus = false;
+  }
+  flush();
+  return out;
+}
 function segInner(it) {
   const notes = S.notes[it.id] || [];
   let h = `<p class="txt">${it.t}</p>`;
@@ -362,10 +385,10 @@ function segInner(it) {
     const mine = S.fix && S.fix[it.id], raw = it.bh.map(b => b.t).join("\n"), txt = mine != null ? mine : raw, p = it.bh[0].p;
     const st = mine != null ? `<span class="st me">我校正過</span>` : it.bh.every(b => b.ok) ? `<span class="st ok">已校對</span>` : `<span class="st" title="掃描本 OCR 辨識，可能有錯字">OCR</span>`;
     h += `<div class="bh"><div class="bh-h"><b>白話</b>${p ? `<span>白話校註集 第二冊 p.${p}</span>` : ""}${st}${fixing === it.id ? "" : `<button class="ib" data-act="fix" aria-label="校正這段白話的錯字">校正</button>`}</div>`;
-    if (fixing === it.id) h += `<textarea id="fixta" aria-label="校正白話">${esc(txt.replace(/\ue000/g, ""))}</textarea><p class="hint">照書上改錯字就好，換行代表分段。存起來後只在這支手機看得到；到「我的筆記」按「匯出白話校正」傳給整理的人，就會更新到網站上。</p>
+    if (fixing === it.id) h += `<textarea id="fixta" aria-label="校正白話">${esc(plainBh(txt))}</textarea><p class="hint">照書上改錯字就好，換行代表分段。存起來後只在這支手機看得到；到「我的筆記」按「匯出白話校正」傳給整理的人，就會更新到網站上。</p>
       <div class="row">${mine != null ? `<button class="btn ghost" data-act="fix-reset">還原成原本的</button>` : ""}<button class="btn" data-act="fix-cancel">取消</button><button class="btn primary" data-act="fix-save">存起來</button></div>`;
     else {
-      h += txt.split(/\n+/).map(x => `<p>${esc(x).replace(/\ue000(.)/g, '<u class="sus" title="兩套 OCR 讀得不一樣，可能是錯字">$1</u>')}</p>`).join("");
+      h += renderBh(txt);
       if (mine == null && raw.includes("\ue000")) h += `<p class="hint">波浪底線的字，兩套辨識讀得不一樣，可能是錯字，請對照書本。</p>`;
     }
     h += `</div>`;
@@ -504,7 +527,7 @@ document.addEventListener("click", e => {
   if (act === "fix-reset") { if (S.fix) delete S.fix[id]; fixing = null; save(); rerenderSeg(id); toast("已還原"); return; }
   if (act === "fix-save") {
     const v = $("#fixta").value.replace(/\r/g, "").replace(/\n{2,}/g, "\n").trim();
-    const it = CUR.data.items.find(x => x.id === id), orig = (it.bh || []).map(b => b.t).join("\n").replace(/\ue000/g, "");
+    const it = CUR.data.items.find(x => x.id === id), orig = plainBh((it.bh || []).map(b => b.t).join("\n"));
     S.fix = S.fix || {};
     if (v === orig || !v) delete S.fix[id]; else S.fix[id] = v;
     fixing = null; save(); rerenderSeg(id); toast(S.fix[id] ? "存好了，記得匯出白話校正" : "沒有改動"); return;
