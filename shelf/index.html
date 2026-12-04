@@ -27,7 +27,7 @@
   --f-tib:"Noto Serif Tibetan","Microsoft Himalaya",serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-sans);-webkit-text-size-adjust:100%;overflow-x:hidden}
+html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-sans);-webkit-text-size-adjust:100%;overflow-x:clip}
 .wrap,.wrap *{overflow-wrap:anywhere}
 .pair>*,.tree *{min-width:0}
 a{color:inherit}
@@ -37,7 +37,15 @@ button{font:inherit;cursor:pointer}
 .hide{display:none!important}
 
 /* 頂欄 */
-header.top{position:sticky;top:0;z-index:5;background:rgba(247,243,234,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+/* 標題列固定在畫面頂端（不用 sticky：body 的 overflow 設定會讓 sticky 在手機上失效） */
+header.top{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(247,243,234,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top)}
+#app{padding-top:calc(53px + env(safe-area-inset-top))}
+.sec,.wh,[id^="s"]{scroll-margin-top:calc(64px + env(safe-area-inset-top))}
+.prog{height:3px;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:30;
+  background:#2f6b3d;color:#fff;font-size:14px;padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.18);transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
 header.top h1{font:700 17px var(--f-serif);margin:0;letter-spacing:.12em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back{border:0;background:none;color:var(--accent);font-size:15px;padding:6px 4px}
@@ -230,7 +238,7 @@ mark{background:#fbe3a4;color:inherit;border-radius:2px;padding:0 1px}
     <h1 id="ttl">書架</h1>
     <span class="seg" id="viewseg"><button data-v="shelf" aria-pressed="true">書架</button><button data-v="tree" aria-pressed="false">樹狀</button></span>
     <button class="lockbtn" id="relock" title="鎖上並忘記密碼">鎖上</button>
-  </div></header>
+  </div><div class="prog hide" id="prog"><i></i></div></header>
   <main class="wrap" id="main"></main>
 </div>
 
@@ -299,6 +307,7 @@ function head(title,back,showSeg,view){
 
 function route(){
   const h=(location.hash||"#/").slice(2).split("/");
+  READER_CLEANUP();READER_CLEANUP=()=>{};
   const m=$("#main");scrollTo(0,0);
   if(h[0]==="tree"){head("書架",false,true,"tree");m.innerHTML=treeView();bindVeh();return}
   if(h[0]==="b"){const b=book(h[1]);if(b){head(b.title,true,false);m.innerHTML=bookView(b);bindFilter();bindVeh();return}}
@@ -463,12 +472,27 @@ function bindReader(w){
   db.onclick=()=>setDone(!isDone(w.id));
   M.last={id:w.id,sec:"",h:""};saveM();
   if(RO)RO.disconnect();
+  /* 記住讀到哪一段：段落進入畫面上半部時記下 */
   RO=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
-    if(e.target.id==="endmark"){if(!isDone(w.id))setDone(true);continue}
     const s=e.target,h=s.querySelector("h3");M.last={id:w.id,sec:s.id,h:h?h.textContent:""};saveM()}},{rootMargin:"0px 0px -60% 0px"});
   document.querySelectorAll("#rd .sec").forEach(s=>RO.observe(s));
-  setTimeout(()=>{const end=$("#endmark");if(end)RO.observe(end)},1500);
+  /* 自動判定讀過：篇末出現在畫面上，而且在這篇停留夠久（依字數，10～60 秒） */
+  const t0=Date.now(),need=Math.min(60,Math.max(10,Math.round((w.n||0)/25)))*1000;
+  let endSeen=false,timer=null;
+  const tryDone=()=>{if(isDone(w.id)||!endSeen)return;const left=need-(Date.now()-t0);
+    if(left<=0){setDone(true);toast("已標為讀過")}else{clearTimeout(timer);timer=setTimeout(tryDone,left+50)}};
+  READER_CLEANUP();
+  const prog=$("#prog"),bar=prog.firstElementChild;prog.classList.remove("hide");
+  const onScroll=()=>{const rd=$("#rd");if(!rd)return;const r=rd.getBoundingClientRect(),vh=innerHeight;
+    const total=r.height-vh*0.4,done=Math.min(1,Math.max(0,(vh*0.6-r.top)/Math.max(1,total)));bar.style.width=(done*100).toFixed(1)+"%";
+    const e=$("#endmark");if(e&&e.getBoundingClientRect().top<vh){endSeen=true;tryDone()}};
+  addEventListener("scroll",onScroll,{passive:true});onScroll();
+  const poll=setInterval(onScroll,1000);   /* 備援：有些瀏覽器捲動時不一定發 scroll 事件 */
+  READER_CLEANUP=()=>{removeEventListener("scroll",onScroll);clearInterval(poll);clearTimeout(timer);prog.classList.add("hide");bar.style.width="0"};
 }
+let READER_CLEANUP=()=>{};
+function toast(s){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}
+  t.textContent=s;t.className="show";clearTimeout(t._h);t._h=setTimeout(()=>t.className="",1800)}
 function blk(x){
   let h="";
   if(x.V){h+=`<div class="pair${x.refrain?" refrain":""}"><div class="tb">${(x.T||[]).map(t=>`<div>${esc(t)}།</div>`).join("")}</div><div class="vv">${x.V.map(v=>`<div>${esc(v)}</div>`).join("")}</div></div>`}
