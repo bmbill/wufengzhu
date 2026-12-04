@@ -252,7 +252,18 @@ $("#backbtn").onclick=()=>history.length>1?history.back():(location.hash="#/");
 document.querySelectorAll("#viewseg button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v==="tree"?"#/tree":"#/"});
 
 if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});
-(async()=>{const pw=store.get(KEY);if(pw){try{D=await unlock(pw);start();return}catch(e){store.del(KEY)}}$("#pw").focus()})();
+/* 網址帶密碼：…/shelf/#k=密碼 （# 後面不會送到伺服器）。
+   一讀到就先把密碼從網址列清掉，解鎖成功後記在這台裝置。可接頁面：#k=密碼&/w/02.1.090 */
+function takeUrlKey(){
+  const m=/^#k=([^&]*)(?:&(.*))?$/.exec(location.hash||"");if(!m)return null;
+  let pw="";try{pw=decodeURIComponent(m[1])}catch(e){pw=m[1]}
+  history.replaceState(null,"",location.pathname+location.search+(m[2]?"#"+m[2]:""));
+  return pw||null;
+}
+(async()=>{
+  const urlpw=takeUrlKey();
+  if(urlpw){try{D=await unlock(urlpw);store.set(KEY,urlpw);start();return}catch(e){$("#err").textContent="網址裡的密碼不對，請手動輸入。"}}
+  const pw=store.get(KEY);if(pw){try{D=await unlock(pw);start();return}catch(e){store.del(KEY)}}$("#pw").focus()})();
 
 function start(){$("#lock").classList.add("hide");$("#app").classList.remove("hide");addEventListener("hashchange",route);route()}
 
