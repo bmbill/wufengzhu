@@ -58,15 +58,27 @@ header.top h1{font:700 17px var(--f-serif);margin:0;letter-spacing:.12em;flex:1;
 
 /* 書架 */
 .shelf{margin:22px 0 8px}
-.shelf .row{display:flex;gap:18px;align-items:flex-end;justify-content:center;flex-wrap:wrap;padding:20px 12px 0;min-height:250px;
+.shelf .row{display:flex;gap:clamp(10px,3.5vw,22px);align-items:flex-end;justify-content:center;flex-wrap:nowrap;padding:18px clamp(8px,3vw,16px) 0;
   background:linear-gradient(#efe6d4,#efe6d4) bottom/100% 14px no-repeat}
 .shelf .board{height:14px;background:linear-gradient(var(--wood2),var(--wood));border-radius:2px;box-shadow:0 6px 10px rgba(60,40,20,.18)}
-.book{width:150px;height:214px;border:0;border-radius:4px 8px 8px 4px;color:#fff8ee;text-align:left;padding:18px 14px 14px 20px;position:relative;
+.book{flex:0 1 150px;min-width:0;aspect-ratio:150/214;border:0;border-radius:4px 8px 8px 4px;color:#fff8ee;text-align:left;
+  padding:clamp(10px,3.4vw,18px) clamp(8px,2.6vw,14px) clamp(8px,2.6vw,14px) clamp(12px,3.8vw,20px);position:relative;
   box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 8px 16px rgba(60,40,20,.22);display:flex;flex-direction:column;transition:transform .15s}
+.book:nth-child(2){aspect-ratio:150/232}.book:nth-child(3){aspect-ratio:150/200}
 .book:hover,.book:focus-visible{transform:translateY(-6px)}
-.book b{font:700 21px/1.35 var(--f-serif);letter-spacing:.12em}
-.book .s{font:500 12px var(--f-sans);opacity:.85;margin-top:6px}
-.book .k{margin-top:auto;font-size:11px;opacity:.75;border-top:1px solid rgba(255,248,238,.35);padding-top:6px}
+.book b{font:700 clamp(14px,4.1vw,21px)/1.3 var(--f-serif);letter-spacing:.04em;white-space:nowrap}
+.book .s{font:500 clamp(10.5px,3vw,12px) var(--f-sans);opacity:.85;margin-top:5px}
+.book .k{margin-top:auto;font-size:clamp(9.5px,2.7vw,11px);line-height:1.4;opacity:.78;border-top:1px solid rgba(255,248,238,.35);padding-top:5px}
+/* 顯密篩選列與篇目清單 */
+.veh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 4px}
+.veh .seg button{padding:7px 14px;font-size:14px}
+.veh .sum{font-size:12.5px;color:var(--faint)}
+.veh select{margin-left:auto;border:1px solid var(--control);background:var(--paper);border-radius:8px;padding:5px 8px;font-size:13px;color:var(--muted)}
+.item .m .vv{display:inline-block;font-size:11px;border-radius:4px;padding:0 6px;margin-right:6px;color:#fff;background:#8b6f45}
+.item .m .vv.mi{background:#6a4c8c}
+.item .m .n{color:var(--accent);font-weight:600}
+.lenbar{height:3px;background:var(--accent-tint);border-radius:2px;margin-top:7px;overflow:hidden}
+.lenbar i{display:block;height:100%;background:#d9b98a}
 .note-built{text-align:center;font-size:12px;color:var(--faint);margin:16px 0 0}
 
 /* 樹狀 */
@@ -154,8 +166,6 @@ header.top h1{font:700 17px var(--f-serif);margin:0;letter-spacing:.12em;flex:1;
 @media (max-width:640px){
   .pair{grid-template-columns:1fr;gap:6px}
   .pair .vv{padding-top:0}
-  .book{width:128px;height:186px;padding:14px 10px 10px 16px}
-  .book b{font-size:18px}
   .tree .sub{padding-left:40px}
 }
 </style>
@@ -234,15 +244,48 @@ function head(title,back,showSeg,view){
 function route(){
   const h=(location.hash||"#/").slice(2).split("/");
   const m=$("#main");scrollTo(0,0);
-  if(h[0]==="tree"){head("書架",false,true,"tree");m.innerHTML=treeView();return}
-  if(h[0]==="b"){const b=book(h[1]);if(b){head(b.title,true,false);m.innerHTML=bookView(b);bindFilter();return}}
+  if(h[0]==="tree"){head("書架",false,true,"tree");m.innerHTML=treeView();bindVeh();return}
+  if(h[0]==="b"){const b=book(h[1]);if(b){head(b.title,true,false);m.innerHTML=bookView(b);bindFilter();bindVeh();return}}
   if(h[0]==="w"){const [b,w]=findWork(decodeURIComponent(h[1]));if(w){head(w.title,true,false);m.innerHTML=reader(b,w);bindOpts();if(h[2]){const t=document.getElementById(h[2]);t&&t.scrollIntoView()}return}}
-  head("書架",false,true,"shelf");m.innerHTML=shelfView();
+  head("書架",false,true,"shelf");m.innerHTML=shelfView();bindVeh();
+}
+
+/* 顯密篩選（只作用在已譯篇目；文集目錄永遠列全部） */
+let VEH=store.get("shelf-veh")||"顯", SORT=store.get("shelf-sort")||"idx";
+const VNAME={"顯":"顯教","密":"密教","全":"全部"};
+const fw=list=>VEH==="全"?list:list.filter(w=>w.v===VEH);
+const fmt=n=>n.toLocaleString("zh-Hant");
+function allWorks(){return D.books.filter(b=>b.works).flatMap(b=>b.works)}
+function vehBar(list){
+  const n=list.reduce((a,w)=>a+(w.n||0),0);
+  return `<div class="veh"><span class="seg" id="vehseg">${["顯","密","全"].map(v=>`<button data-veh="${v}" aria-pressed="${VEH===v}">${VNAME[v]}</button>`).join("")}</span>
+  <span class="sum">${list.length} 篇 ・ 譯文共 ${fmt(n)} 字</span>
+  <select id="sortsel" aria-label="排序"><option value="idx"${SORT==="idx"?" selected":""}>依體裁</option><option value="len"${SORT==="len"?" selected":""}>由短到長</option></select></div>`;
+}
+function bindVeh(){
+  document.querySelectorAll("#vehseg button").forEach(b=>b.onclick=()=>{VEH=b.dataset.veh;store.set("shelf-veh",VEH);const y=scrollY;route();scrollTo(0,y)});
+  const s=$("#sortsel");if(s)s.onchange=()=>{SORT=s.value;store.set("shelf-sort",SORT);const y=scrollY;route();scrollTo(0,y)};
+}
+function itemHTML(w,max){
+  const pct=max?Math.max(4,Math.round(100*(w.n||0)/max)):0;
+  return `<a class="item" href="#/w/${w.id}"><div class="t">${esc(w.title)}</div><div class="b">${esc(w.bo)}</div>
+  <div class="m"><span class="vv${w.v==="密"?" mi":""}">${w.v==="密"?"密教":"顯教"}</span>${esc(w.genre)} ・ <span class="n">${fmt(w.n||0)} 字</span> ・ 塔爾寺本 ${w.id}</div>
+  ${max?`<div class="lenbar"><i style="width:${pct}%"></i></div>`:""}</a>`;
+}
+function workList(list){
+  const max=Math.max(1,...list.map(w=>w.n||0));
+  if(!list.length)return `<p class="note-built">這一類目前還沒有譯本。</p>`;
+  if(SORT==="len")return `<section class="group">${[...list].sort((a,b)=>(a.n||0)-(b.n||0)).map(w=>itemHTML(w,max)).join("")}</section>`;
+  return groups(list).map(([g,ws])=>`<section class="group"><h3>${esc(g)}</h3>${ws.map(w=>itemHTML(w,max)).join("")}</section>`).join("");
 }
 
 function shelfView(){
-  const bs=D.books.map(b=>`<button class="book" style="background:${b.color}" onclick="location.hash='${b.works&&b.works.length===1?"#/w/"+b.works[0].id:"#/b/"+b.key}'"><b>${esc(b.title)}</b><span class="s">${esc(b.sub)}</span><span class="k">${esc(b.kind)}</span></button>`).join("");
-  return `<div class="shelf"><div class="row">${bs}</div><div class="board"></div></div><p class="note-built">宗喀巴大師著作 ・ 藏文翻譯本 ・ 更新於 ${esc(D.built)}</p>`;
+  const sub=b=>b.key==="dp"?`${fw(b.works).length} 篇・${VNAME[VEH]}`:b.sub;
+  const bs=D.books.map(b=>`<button class="book" style="background:${b.color}" onclick="location.hash='${b.works&&b.works.length===1?"#/w/"+b.works[0].id:"#/b/"+b.key}'"><b>${esc(b.title)}</b><span class="s">${esc(sub(b))}</span><span class="k">${esc(b.kind)}</span></button>`).join("");
+  const list=fw(allWorks());
+  return `<div class="shelf"><div class="row">${bs}</div><div class="board"></div></div>
+  ${vehBar(list)}${workList(list)}
+  <p class="note-built">宗喀巴大師著作 ・ 藏文翻譯本 ・ 更新於 ${esc(D.built)}<br>字數為譯文（七言偈與文言譯文），不含語譯與註</p>`;
 }
 
 function treeView(){
@@ -250,24 +293,25 @@ function treeView(){
     let kids="",cnt="";
     if(b.works){
       if(b.works.length===1){const w=b.works[0];kids=workLeaf(w,true);cnt=""}
-      else{kids=groups(b.works).map(([g,ws])=>`<details class="lv1"><summary>${esc(g)} <span class="cnt">${ws.length}</span></summary><div class="kids">${ws.map(w=>workLeaf(w)).join("")}</div></details>`).join("")}
+      else{const fl=fw(b.works);cnt=`・${VNAME[VEH]} ${fl.length} 篇`;kids=groups(fl).map(([g,ws])=>`<details class="lv1"><summary>${esc(g)} <span class="cnt">${ws.length}</span></summary><div class="kids">${ws.map(w=>workLeaf(w)).join("")}</div></details>`).join("")||`<p class="note-built">這一類目前還沒有譯本。</p>`}
     }else if(b.catalog){
       cnt=`・${b.catalog.reduce((a,v)=>a+v.items.filter(i=>i.id!=="02.1").length,0)} 部`;
       kids=b.catalog.map(v=>`<details class="lv1"><summary><span class="tib" style="font-size:18px">${LET[v.n-1]}</span> 第${CN[v.n-1]}函 <span class="cnt">${v.items.length}</span></summary><div class="kids">${v.items.map(it=>it.done?`<a class="leaf" href="#/w/${it.id}"><span class="i">${it.id}</span><span class="t">${esc(it.zh)} ★</span></a>`:`<div class="leaf" style="display:flex;gap:8px;padding:5px 2px 5px 20px"><span class="i">${it.id}</span><span class="t" style="color:var(--muted)">${esc(it.zh)}</span></div>`).join("")}</div></details>`).join("");
     }
-    return `<details class="lv0" open><summary>${esc(b.title)} <span class="cnt">${esc(b.sub)} ${cnt}</span></summary><div class="kids">${kids}</div></details>`;
+    return `<details class="lv0" open><summary>${esc(b.title)} <span class="cnt">${b.key==="dp"?"":esc(b.sub)} ${cnt}</span></summary><div class="kids">${kids}</div></details>`;
   }).join("");
-  return `<div class="tree">${out}</div><p class="note-built">★ 已有藏漢對照譯本，點開即可閱讀</p>`;
+  return vehBar(fw(allWorks())).replace(/<select[\s\S]*<\/select>/,"")+`<div class="tree">${out}</div><p class="note-built">★ 已有藏漢對照譯本，點開即可閱讀（目錄永遠列出全部）</p>`;
 }
 function workLeaf(w,open){
   const subs=w.secs.filter(s=>s.h).map((s,i)=>`<a class="sub" href="#/w/${w.id}/s${w.secs.indexOf(s)}">${esc(s.h)}</a>`).join("");
-  return `<details class="lv2"${open?" open":""}><summary><a class="leaf" style="padding:0" href="#/w/${w.id}"><span class="i">${w.id}</span><span class="t">${esc(w.title)}</span></a></summary>${subs}</details>`;
+  return `<details class="lv2"${open?" open":""}><summary><a class="leaf" style="padding:0" href="#/w/${w.id}"><span class="i">${w.id}</span><span class="t">${esc(w.title)} <span class="cnt">${fmt(w.n||0)} 字</span></span></a></summary>${subs}</details>`;
 }
 
 function bookView(b){
   const hd=`<div class="bookhead" style="background:${b.color}"><h2>${esc(b.title)}</h2><p>${esc(b.sub)} ・ ${esc(b.kind)}</p></div>`;
   if(b.works){
-    return hd+groups(b.works).map(([g,ws])=>`<section class="group"><h3>${esc(g)}</h3>${ws.map(w=>`<a class="item" href="#/w/${w.id}"><div class="t">${esc(w.title)}</div><div class="b">${esc(w.bo)}</div><div class="m">塔爾寺本 ${w.id} ・ ${esc(w.genre)}</div></a>`).join("")}</section>`).join("");
+    const list=fw(b.works);
+    return hd+vehBar(list)+workList(list);
   }
   const vols=b.catalog.map(v=>`<details class="vol"><summary><span class="L">${LET[v.n-1]}</span><span class="n">第${CN[v.n-1]}函</span><span class="d">${v.items.length} 部</span></summary>${v.items.map(it=>`<div class="cat-it" data-s="${esc((it.zh+" "+it.bo+" "+it.amec.join(" ")).toLowerCase())}"><span class="no">${it.id.split(".").slice(1).map(x=>+x).join(".")}</span><div class="b">${esc(it.bo)}</div><div class="z">${esc(it.zh)}</div>${it.amec.map(a=>`<span class="tag amec">${esc(a)}</span>`).join("")}${!it.amec.length&&it.han?`<span class="tag han">${esc(it.han)}</span>`:""}${it.done?`<a class="tag done" href="#/w/${it.id}">★ 讀譯本</a>`:""}</div>`).join("")}</details>`).join("");
   return hd+`<div class="filter"><input id="flt" type="search" placeholder="搜尋書名（中文或藏文）"></div>`+vols;
@@ -279,9 +323,9 @@ function reader(b,w){
   const cls=[o.tib?"":"only-zh",o.yy?"":"no-yy",o.nt?"":"no-nt"].join(" ");
   const secs=w.secs.map((s,i)=>`<section class="sec" id="s${i}">${s.h?`<h3>${esc(s.h)}</h3>`:""}${s.b.map(blk).join("")}</section>`).join("");
   const em=w.emend&&w.emend.length?`<div class="emd"><h4>校勘記</h4><table><tr><th>位置</th><th>底本</th><th>改為</th><th>理由</th></tr>${w.emend.map(e=>`<tr><td>${esc(e[0])}</td><td class="t">${esc(e[1])}</td><td class="t">${esc(e[2])}</td><td>${tibwrap(e[3]||"")}</td></tr>`).join("")}</table></div>`:"";
-  const list=b.works,i=list.indexOf(w),pv=list[i-1],nx=list[i+1];
+  const fl=fw(b.works),list=fl.includes(w)?fl:b.works,i=list.indexOf(w),pv=list[i-1],nx=list[i+1];
   const pn=list.length>1?`<nav class="pn">${pv?`<a href="#/w/${pv.id}">‹ 上一篇<b>${esc(pv.title)}</b></a>`:"<span></span>"}${nx?`<a class="r" href="#/w/${nx.id}">下一篇 ›<b>${esc(nx.title)}</b></a>`:"<span></span>"}</nav>`:"";
-  return `<article class="reader ${cls}" id="rd"><header class="wh"><div class="meta">${esc(w.genre)} ・ 塔爾寺本 ${esc(w.id)}</div><h2>${esc(w.full||w.title)}</h2><div class="bo">${esc(w.bo)}</div><div class="src">${esc(w.src)}</div>${w.about?`<p class="about">${tibwrap(w.about)}</p>`:""}</header>
+  return `<article class="reader ${cls}" id="rd"><header class="wh"><div class="meta">${w.v==="密"?"密教":"顯教"} ・ ${esc(w.genre)} ・ 譯文 ${fmt(w.n||0)} 字 ・ 塔爾寺本 ${esc(w.id)}</div><h2>${esc(w.full||w.title)}</h2><div class="bo">${esc(w.bo)}</div><div class="src">${esc(w.src)}</div>${w.about?`<p class="about">${tibwrap(w.about)}</p>`:""}</header>
   <div class="opts"><label><input type="checkbox" data-o="tib" ${o.tib?"checked":""}> 藏文</label><label><input type="checkbox" data-o="yy" ${o.yy?"checked":""}> 語譯</label><label><input type="checkbox" data-o="nt" ${o.nt?"checked":""}> 註</label></div>
   ${secs}${em}${pn}</article>`;
 }

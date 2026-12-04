@@ -49,6 +49,25 @@ def genre_key(g):
 
 def idx_key(idx): return [int(x) for x in idx.split('.')]
 
+# 顯密分類。meta.json 若有 "vehicle": "顯" 或 "密" 就照它；否則照下面的規則。
+MI = {'01.04', '01.07', '02.1.028', '02.1.031', '02.1.032', '02.1.034', '02.1.036', '02.1.039',
+      '02.1.103', '02.1.104', '02.1.105', '02.1.106', '02.1.107', '02.1.108', '02.1.109', '02.1.120',
+      '02.3', '02.4', '02.5', '02.6', '02.7'}
+XIAN = {'02.2', '11.10'}
+XIAN_VOLS = {'01', '02', '13', '14', '15', '16', '17', '18'}
+def vehicle(idx, meta=None):
+    v = (meta or {}).get('vehicle')
+    if v in ('顯', '密'): return v
+    if idx in XIAN: return '顯'
+    if idx in MI: return '密'
+    if '密續' in ((meta or {}).get('genre') or ''): return '密'
+    return '顯' if idx.split('.')[0] in XIAN_VOLS else '密'
+
+HAN = re.compile(r'[㐀-鿿]')
+def zh_chars(secs):
+    """譯文字數：七言偈（V）＋文言譯文（W），不含語譯、註。"""
+    return sum(len(HAN.findall(x)) for s in secs for b in s['b'] for k in ('V', 'W') for x in b.get(k, []))
+
 def load_works():
     works = []
     for d in os.listdir(SRC):
@@ -56,26 +75,30 @@ def load_works():
         p = os.path.join(SRC, d)
         if not m or not os.path.exists(os.path.join(p, 'meta.json')): continue
         meta = json.load(open(os.path.join(p, 'meta.json'), encoding='utf-8'))
+        secs = parse(rd(os.path.join(p, 'text.txt')))
         works.append({
+            'v': vehicle(m.group(1), meta), 'n': zh_chars(secs),
             'id': m.group(1), 'title': meta.get('title_zh') or m.group(2),
             'full': meta.get('title_full_zh') or '', 'bo': meta.get('title_bo') or '',
             'genre': meta.get('genre') or '', 'g': genre_key(meta.get('genre')),
             'src': f"{meta.get('kumbum','')}　底本：{meta.get('source','')}",
             'about': meta.get('about') or '',
             'emend': [e[:4] for e in (meta.get('emend') or [])],
-            'secs': parse(rd(os.path.join(p, 'text.txt'))),
+            'secs': secs,
         })
     works.sort(key=lambda w: idx_key(w['id']))
     return works
 
 def load_zizhuan():
     p = os.path.join(SRC, '_宗喀巴略述自傳_排版原始檔')
+    secs = parse(rd(os.path.join(p, 'text.txt')))
     return {
+        'v': '顯', 'n': zh_chars(secs),
         'id': '02.1.045', 'title': '略說自傳・勝妙願景', 'full': '宗喀巴大師略說自傳・勝妙願景',
         'bo': 'རང་གི་རྟོགས་པ་བརྗོད་པ་མདོ་ཙམ་དུ་བཤད་པ་མདུན་ལེགས་མ།', 'genre': '傳記', 'g': '傳記',
         'src': '塔爾寺本第二函《零散文集》第 60b–64a 葉　底本：BDRC ACIP 電子文本 UT1ALS05275M58_0001',
         'about': '宗喀巴大師以第一人稱口述、弟子四難論師寶吉祥繕寫的偈頌。回顧最初廣求多聞、中間一切經論現為教授、最後晝夜實修並迴向聖教的一生，每偈以「思此勝妙願已成　恩深至尊智慧藏」作結。',
-        'emend': [], 'secs': parse(rd(os.path.join(p, 'text.txt'))),
+        'emend': [], 'secs': secs,
     }
 
 def load_catalog():
@@ -99,7 +122,7 @@ def load_catalog():
         if n['type'] == 'PartTypeVolume':
             cur = {'n': int(n['idx']), 'items': []}; vols.append(cur); continue
         z = zh.get(n['idx'], [''])
-        cur['items'].append({'id': n['idx'], 'bo': tib(n['label']), 'zh': z[0],
+        cur['items'].append({'id': n['idx'], 'v': vehicle(n['idx']), 'bo': tib(n['label']), 'zh': z[0],
                              'han': z[1] if len(z) > 1 else '', 'amec': amec.get(n['idx'], []),
                              'loc': n.get('loc') or '', 'bdrc': n['id'].split(':')[1]})
     return vols
