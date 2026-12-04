@@ -41,16 +41,31 @@ def parse(text):
             secs[-1]['b'].append(dict(REF))
     return [s for s in secs if s['h'] or s['b']]
 
-GENRE_ORDER = ['讚頌', '祈請', '教誡', '書信', '願文', '儀軌', '修法', '筆記', '論義', '其他']
-def genre_key(g):
-    for i, k in enumerate(GENRE_ORDER):
-        if g and k in g: return k
+# 書架上的「書」：依體裁分類。meta.json 若有 "shelf": "論義" 之類就照它。
+SHELF_CATS = ['傳記', '讚頌祈請', '教誡', '書信', '願文迴向', '律學規約', '論義', '儀軌修法', '續部筆記', '其他']
+def genre_key(g, v='顯', meta=None):
+    s = (meta or {}).get('shelf')
+    if s in SHELF_CATS: return s
+    g = g or ''
+    head = re.split(r'[（(・／/，,：:]', g)[0]          # 體裁欄的第一個詞最能代表主體
+    if '律學' in g or head == '規約': return '律學規約'
+    if '傳記' in head: return '傳記'
+    if '書信' in head: return '書信'
+    if head in ('讚頌', '祈請文', '祈請'): return '讚頌祈請'
+    if head in ('教誡', '修心'): return '教誡'
+    if head in ('願文', '吉祥偈', '迴向文'): return '願文迴向'
+    if '儀軌' in head or head in ('修法', '引導文') and v == '密': return '儀軌修法'
+    if head == '教授': return '論義' if ('見' in g or v == '顯') else '儀軌修法'
+    if head == '引導文': return '教誡'
+    if any(k in head for k in ('筆記', '講記', '釋論', '論典', '論疏', '論釋', '量論', '問答', '論義')):
+        return '續部筆記' if v == '密' else '論義'
     return '其他'
 
 def idx_key(idx): return [int(x) for x in idx.split('.')]
 
 # 顯密分類。meta.json 若有 "vehicle": "顯" 或 "密" 就照它；否則照下面的規則。
-MI = {'01.04', '01.07', '02.1.028', '02.1.031', '02.1.032', '02.1.034', '02.1.036', '02.1.039',
+MI = {'01.03', '01.04', '01.07', '02.1.028', '02.1.029', '02.1.030', '02.1.031', '02.1.032', '02.1.033',
+      '02.1.034', '02.1.035', '02.1.036', '02.1.037', '02.1.038', '02.1.039', '02.1.040', '02.1.102',
       '02.1.103', '02.1.104', '02.1.105', '02.1.106', '02.1.107', '02.1.108', '02.1.109', '02.1.120',
       '02.3', '02.4', '02.5', '02.6', '02.7'}
 XIAN = {'02.2', '11.10'}
@@ -77,11 +92,12 @@ def load_works():
         meta = json.load(open(os.path.join(p, 'meta.json'), encoding='utf-8'))
         if meta.get('hold'): continue   # 待使用者決定是否收錄（meta.json 的 hold 欄寫原因）
         secs = parse(rd(os.path.join(p, 'text.txt')))
+        veh = vehicle(m.group(1), meta)
         works.append({
-            'v': vehicle(m.group(1), meta), 'n': zh_chars(secs),
+            'v': veh, 'n': zh_chars(secs),
             'id': m.group(1), 'title': meta.get('title_zh') or m.group(2),
             'full': meta.get('title_full_zh') or '', 'bo': meta.get('title_bo') or '',
-            'genre': meta.get('genre') or '', 'g': genre_key(meta.get('genre')),
+            'genre': meta.get('genre') or '', 'g': genre_key(meta.get('genre'), veh, meta),
             'src': f"{meta.get('kumbum','')}　底本：{meta.get('source','')}",
             'about': meta.get('about') or '',
             'emend': [e[:4] for e in (meta.get('emend') or [])],
