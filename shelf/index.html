@@ -217,6 +217,7 @@ mark{background:#fbe3a4;color:inherit;border-radius:2px;padding:0 1px}
   .pair .vv{padding-top:0}
   .tree .sub{padding-left:40px}
 }
+.sec h4{font-size:1em;margin:1.2em 0 .4em;opacity:.85}.sub2{padding-left:1.5em;font-size:.92em}
 </style>
 </head>
 <body>
@@ -434,7 +435,7 @@ function treeView(){
   return bar(fw(allWorks()),false)+`<div class="tree">${out}</div><p class="note-built">★ 已有藏漢對照譯本，點開即可閱讀（目錄永遠列出全部）</p>`;
 }
 function workLeaf(w,open){
-  const subs=w.secs.filter(s=>s.h).map((s,i)=>`<a class="sub" href="#/w/${w.id}/s${w.secs.indexOf(s)}">${esc(s.h)}</a>`).join("");
+  const subs=w.secs.filter(s=>s.h).map((s,i)=>`<a class="sub${(s.lv||1)>1?" sub2":""}" href="#/w/${w.id}/s${w.secs.indexOf(s)}">${esc(s.h)}</a>`).join("");
   return `<details class="lv2"${open?" open":""}><summary><a class="leaf" style="padding:0" href="#/w/${w.id}"><span class="i">${w.id}</span><span class="t">${esc(w.title)} <span class="cnt">${fmt(w.n||0)} 字</span></span></a></summary>${subs}</details>`;
 }
 
@@ -452,7 +453,7 @@ function bindFilter(){const f=$("#flt");if(!f)return;f.oninput=()=>{const q=f.va
 function reader(b,w){
   const o=JSON.parse(store.get(OPT)||'{"tib":1,"yy":1,"nt":1}');
   const cls=[o.tib?"":"only-zh",o.yy?"":"no-yy",o.nt?"":"no-nt"].join(" ");
-  const secs=w.secs.map((s,i)=>`<section class="sec" id="s${i}">${s.h?`<h3>${esc(s.h)}</h3>`:""}${s.b.map(blk).join("")}</section>`).join("");
+  const secs=w.secs.map((s,i)=>`<section class="sec" id="s${i}">${s.h?((s.lv||1)>1?`<h4>${esc(s.h)}</h4>`:`<h3>${esc(s.h)}</h3>`):""}${s.b.map(blk).join("")}</section>`).join("");
   const em=w.emend&&w.emend.length?`<div class="emd"><h4>校勘記</h4><table><tr><th>位置</th><th>底本</th><th>改為</th><th>理由</th></tr>${w.emend.map(e=>`<tr><td>${esc(e[0])}</td><td class="t">${esc(e[1])}</td><td class="t">${esc(e[2])}</td><td>${tibwrap(e[3]||"")}</td></tr>`).join("")}</table></div>`:"";
   const same=allWorks().filter(x=>x.g===w.g).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   const fl=fw(same),list=fl.includes(w)?fl:same,i=list.indexOf(w),pv=list[i-1],nx=list[i+1];
