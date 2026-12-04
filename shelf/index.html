@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>書架</title>
+<meta name="theme-color" content="#3b2a1e">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+Tibetan:wght@400;600&display=swap">
+<style>
+/* 書架：藏文翻譯本的私人閱讀頁。內容是密文（data.enc），輸入密碼後才在瀏覽器裡解開。 */
+:root{
+  --ground:#f7f3ea; --paper:#fffdf8; --ink:#231d16; --muted:#6c6255; --faint:#8b8172;
+  --rule:#e7dfcf; --control:#d6cbb5; --accent:#8a4b1f; --accent-ink:#fff8ee; --accent-tint:#f3e5d3;
+  --yuan:#f4ecdc; --maroon:#8a2a22; --saffron:#b3741c; --blue:#2f4e73; --blue-tint:#e7eef6;
+  --wood:#6b4a2e; --wood2:#86603d;
+  --f-serif:"Noto Serif TC","PMingLiU",serif; --f-sans:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --f-tib:"Noto Serif Tibetan","Microsoft Himalaya",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-sans);-webkit-text-size-adjust:100%;overflow-x:hidden}
+.wrap,.wrap *{overflow-wrap:anywhere}
+.pair>*,.tree *{min-width:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 64px}
+.tib{font-family:var(--f-tib)}
+.hide{display:none!important}
+
+/* 頂欄 */
+header.top{position:sticky;top:0;z-index:5;background:rgba(247,243,234,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+header.top h1{font:700 17px var(--f-serif);margin:0;letter-spacing:.12em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{border:0;background:none;color:var(--accent);font-size:15px;padding:6px 4px}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:999px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.lockbtn{border:1px solid var(--control);background:var(--paper);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)}
+
+/* 解鎖 */
+.lock{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.lock form{width:100%;max-width:340px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:28px 22px;text-align:center;box-shadow:0 6px 24px rgba(60,40,20,.08)}
+.lock h2{font:700 22px var(--f-serif);margin:6px 0 4px;letter-spacing:.3em}
+.lock p{font-size:13px;color:var(--muted);margin:0 0 18px}
+.lock input[type=password]{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--control);border-radius:8px;background:#fff}
+.lock label{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px;color:var(--muted);margin:12px 0}
+.lock .go{width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:600}
+.lock .err{color:var(--maroon);font-size:13px;min-height:1.4em;margin:10px 0 0}
+
+/* 書架 */
+.shelf{margin:22px 0 8px}
+.shelf .row{display:flex;gap:18px;align-items:flex-end;justify-content:center;flex-wrap:wrap;padding:20px 12px 0;min-height:250px;
+  background:linear-gradient(#efe6d4,#efe6d4) bottom/100% 14px no-repeat}
+.shelf .board{height:14px;background:linear-gradient(var(--wood2),var(--wood));border-radius:2px;box-shadow:0 6px 10px rgba(60,40,20,.18)}
+.book{width:150px;height:214px;border:0;border-radius:4px 8px 8px 4px;color:#fff8ee;text-align:left;padding:18px 14px 14px 20px;position:relative;
+  box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 8px 16px rgba(60,40,20,.22);display:flex;flex-direction:column;transition:transform .15s}
+.book:hover,.book:focus-visible{transform:translateY(-6px)}
+.book b{font:700 21px/1.35 var(--f-serif);letter-spacing:.12em}
+.book .s{font:500 12px var(--f-sans);opacity:.85;margin-top:6px}
+.book .k{margin-top:auto;font-size:11px;opacity:.75;border-top:1px solid rgba(255,248,238,.35);padding-top:6px}
+.note-built{text-align:center;font-size:12px;color:var(--faint);margin:16px 0 0}
+
+/* 樹狀 */
+.tree{margin:18px 0;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:10px 14px}
+.tree details{margin:2px 0}
+.tree summary{cursor:pointer;padding:6px 2px;list-style:none;display:flex;gap:8px;align-items:baseline}
+.tree summary::-webkit-details-marker{display:none}
+.tree summary::before{content:"▸";color:var(--faint);font-size:12px;width:12px;flex:none;transition:transform .15s}
+.tree details[open]>summary::before{transform:rotate(90deg)}
+.tree .lv0>summary{font:700 16px var(--f-serif)}
+.tree .lv1>summary{font:600 14.5px var(--f-sans);color:var(--muted)}
+.tree .kids{padding-left:18px;border-left:1px dashed var(--rule);margin-left:5px}
+.tree a.leaf{display:flex;gap:8px;align-items:baseline;padding:5px 2px 5px 20px;text-decoration:none;border-radius:6px}
+.tree a.leaf:hover{background:var(--accent-tint)}
+.tree .i{font-size:11.5px;color:var(--faint);flex:none;min-width:58px}
+.tree .t{font:500 14.5px var(--f-serif)}
+.tree .sub{display:block;padding:2px 2px 2px 86px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.tree .sub:hover{color:var(--accent)}
+.cnt{font-size:11.5px;color:var(--faint);font-weight:400}
+
+/* 書內目錄 */
+.bookhead{margin:22px 0 10px;padding:18px;border-radius:12px;color:#fff8ee}
+.bookhead h2{font:700 24px var(--f-serif);margin:0;letter-spacing:.14em}
+.bookhead p{margin:6px 0 0;font-size:13px;opacity:.9}
+.group h3{font:700 14px var(--f-sans);color:var(--accent);margin:22px 0 6px;letter-spacing:.1em}
+.item{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:11px 14px;margin:8px 0}
+.item:hover{border-color:var(--control)}
+.item .t{font:600 16px var(--f-serif)}
+.item .b{font-family:var(--f-tib);font-size:17px;color:#8b6f45;line-height:1.35;margin-top:2px}
+.item .m{font-size:12px;color:var(--faint);margin-top:4px}
+.vol{background:var(--paper);border:1px solid var(--rule);border-radius:10px;margin:10px 0}
+.vol>summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:baseline;list-style:none}
+.vol>summary::-webkit-details-marker{display:none}
+.vol .L{font-family:var(--f-tib);font-size:26px;color:#8b6f45;line-height:1;width:28px}
+.vol .n{font:700 15px var(--f-serif);color:var(--maroon)}
+.vol .d{font-size:12.5px;color:var(--muted);flex:1}
+.cat-it{border-top:1px solid var(--rule);padding:9px 14px 9px 52px;position:relative}
+.cat-it .no{position:absolute;left:14px;top:11px;font-size:11.5px;color:var(--faint);width:32px;text-align:right}
+.cat-it .b{font-family:var(--f-tib);font-size:16px;line-height:1.35;color:#3e3126}
+.cat-it .z{font:400 14px var(--f-serif);color:var(--muted)}
+.tag{display:inline-block;font-size:11.5px;border-radius:5px;padding:1px 7px;margin:4px 4px 0 0}
+.tag.amec{background:var(--blue-tint);color:var(--blue)}
+.tag.han{background:#f7e9e6;color:var(--maroon)}
+.tag.done{background:#fbf1de;color:#8a5a1e;text-decoration:none}
+.filter{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.filter input{flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--control);border-radius:8px;font-size:15px;background:#fff}
+
+/* 閱讀 */
+.reader{margin-top:18px}
+.wh{border-bottom:2px solid var(--maroon);padding-bottom:14px;margin-bottom:12px}
+.wh .meta{font-size:12px;color:var(--faint);letter-spacing:.06em}
+.wh h2{font:700 23px/1.45 var(--f-serif);color:var(--maroon);margin:6px 0 4px;letter-spacing:.06em}
+.wh .bo{font-family:var(--f-tib);font-size:20px;color:#8b6f45;line-height:1.4}
+.wh .src{font-size:12px;color:var(--faint);margin-top:6px}
+.wh .about{font-size:14.5px;line-height:1.85;color:var(--muted);margin:10px 0 0}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.opts label{font-size:13px;color:var(--muted);display:flex;gap:5px;align-items:center;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:5px 11px}
+.sec h3{font:700 16px var(--f-sans);color:var(--maroon);margin:26px 0 10px}
+.sec h3::before{content:"【"}.sec h3::after{content:"】"}
+.blk{margin:0 0 16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.pair .tb{font-family:var(--f-tib);font-size:19px;line-height:1.55;background:var(--yuan);border-radius:8px;padding:8px 12px;color:#4a3b2c}
+.pair .tb div{white-space:normal}
+.pair .vv{font:600 18px/1.9 var(--f-serif);letter-spacing:.1em;padding-top:6px}
+.pair .ww{font:400 16px/1.95 var(--f-serif);padding-top:4px}
+.pair .ww p{margin:0 0 .5em}
+.refrain .tb{background:none;border-left:3px solid var(--saffron);border-radius:0;color:#a0672a;font-size:17px}
+.refrain .vv{color:#8a5a1e;font-size:16px}
+.yy{font-size:14px;line-height:1.85;color:var(--muted);margin:8px 0 0 0;padding-left:10px;border-left:3px solid #e2d3bd}
+.yy b{font-size:11px;color:#fff;background:#b89a6a;border-radius:4px;padding:1px 6px;margin-right:6px;font-weight:700}
+.nt{font-size:13px;line-height:1.75;color:var(--muted);border:1px dashed #cfc4b8;border-radius:8px;padding:7px 11px;margin:8px 0 0}
+.nt b{color:var(--maroon);margin-right:6px}
+.pr{font:600 15px var(--f-serif);color:var(--maroon);padding:8px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.only-zh .pair{grid-template-columns:1fr}.only-zh .pair .tb{display:none}
+.no-yy .yy{display:none}.no-nt .nt{display:none}
+.emd{margin-top:28px;font-size:13px}
+.emd h4{color:var(--maroon);margin:0 0 6px}
+.emd table{width:100%;border-collapse:collapse}
+.emd td,.emd th{border-bottom:1px solid var(--rule);padding:6px 4px;text-align:left;vertical-align:top}
+.emd .t{font-family:var(--f-tib);font-size:16px}
+.pn{display:flex;justify-content:space-between;gap:10px;margin:30px 0 0}
+.pn a{flex:1;text-decoration:none;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.pn a b{display:block;font:600 15px var(--f-serif);color:var(--ink)}
+.pn a.r{text-align:right}
+@media (max-width:640px){
+  .pair{grid-template-columns:1fr;gap:6px}
+  .pair .vv{padding-top:0}
+  .book{width:128px;height:186px;padding:14px 10px 10px 16px}
+  .book b{font-size:18px}
+  .tree .sub{padding-left:40px}
+}
+</style>
+</head>
+<body>
+<div id="lock" class="lock">
+  <form id="lockform" autocomplete="off">
+    <svg width="46" height="46" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="9" width="7" height="24" rx="1.5" fill="#8a2a22"/><rect x="15" y="6" width="7" height="27" rx="1.5" fill="#2f4e73"/><rect x="23" y="11" width="7" height="22" rx="1.5" fill="#8b6f45"/><rect x="5" y="33" width="30" height="3" rx="1" fill="#6b4a2e"/></svg>
+    <h2>書架</h2>
+    <p>藏文翻譯本 ・ 私人閱讀</p>
+    <input id="pw" type="password" placeholder="密碼" aria-label="密碼" autocomplete="current-password">
+    <label><input id="remember" type="checkbox"> 在這台裝置記住密碼</label>
+    <button class="go" type="submit">打開書架</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <header class="top"><div class="in">
+    <button class="back hide" id="backbtn" aria-label="返回">‹ 返回</button>
+    <h1 id="ttl">書架</h1>
+    <span class="seg" id="viewseg"><button data-v="shelf" aria-pressed="true">書架</button><button data-v="tree" aria-pressed="false">樹狀</button></span>
+    <button class="lockbtn" id="relock" title="鎖上並忘記密碼">鎖上</button>
+  </div></header>
+  <main class="wrap" id="main"></main>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tibwrap=s=>esc(s).replace(/([ༀ-࿿][ༀ-࿿ ]*[ༀ-࿿]|[ༀ-࿿])/g,'<span class="tib">$1</span>');
+const KEY="shelf-pw-v1", OPT="shelf-opt-v1";
+let D=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const enc=await (await fetch("data.enc",{cache:"no-cache"})).json();
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(enc.salt),iterations:enc.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(enc.iv)},key,b64(enc.ct));
+  let bytes=plain;
+  if(enc.gz){const ds=new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));bytes=await new Response(ds).arrayBuffer()}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+$("#lockform").addEventListener("submit",async e=>{
+  e.preventDefault();const pw=$("#pw").value.trim();if(!pw)return;
+  $("#err").textContent="解鎖中…";
+  try{D=await unlock(pw);if($("#remember").checked)store.set(KEY,pw);start()}
+  catch(err){$("#err").textContent="密碼不對，或資料無法讀取。"}
+});
+$("#relock").onclick=()=>{store.del(KEY);location.hash="";location.reload()};
+$("#backbtn").onclick=()=>history.length>1?history.back():(location.hash="#/");
+document.querySelectorAll("#viewseg button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v==="tree"?"#/tree":"#/"});
+
+(async()=>{const pw=store.get(KEY);if(pw){try{D=await unlock(pw);start();return}catch(e){store.del(KEY)}}$("#pw").focus()})();
+
+function start(){$("#lock").classList.add("hide");$("#app").classList.remove("hide");addEventListener("hashchange",route);route()}
+
+const book=k=>D.books.find(b=>b.key===k);
+const GORD=["傳記","讚頌","祈請","教誡","書信","願文","儀軌","修法","筆記","論義","其他"];
+function groups(works){const m={};works.forEach(w=>(m[w.g]=m[w.g]||[]).push(w));return GORD.filter(g=>m[g]).map(g=>[g,m[g]])}
+const LET="ཀ ཁ ག ང ཅ ཆ ཇ ཉ ཏ ཐ ད ན པ ཕ བ མ ཙ ཚ ཨ".split(" ");
+const CN="一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五 十六 十七 十八 十九".split(" ");
+function findWork(id){for(const b of D.books)for(const w of (b.works||[]))if(w.id===id)return [b,w];return [null,null]}
+
+function head(title,back,showSeg,view){
+  $("#ttl").textContent=title;$("#backbtn").classList.toggle("hide",!back);
+  $("#viewseg").classList.toggle("hide",!showSeg);
+  document.querySelectorAll("#viewseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+}
+
+function route(){
+  const h=(location.hash||"#/").slice(2).split("/");
+  const m=$("#main");scrollTo(0,0);
+  if(h[0]==="tree"){head("書架",false,true,"tree");m.innerHTML=treeView();return}
+  if(h[0]==="b"){const b=book(h[1]);if(b){head(b.title,true,false);m.innerHTML=bookView(b);bindFilter();return}}
+  if(h[0]==="w"){const [b,w]=findWork(decodeURIComponent(h[1]));if(w){head(w.title,true,false);m.innerHTML=reader(b,w);bindOpts();if(h[2]){const t=document.getElementById(h[2]);t&&t.scrollIntoView()}return}}
+  head("書架",false,true,"shelf");m.innerHTML=shelfView();
+}
+
+function shelfView(){
+  const bs=D.books.map(b=>`<button class="book" style="background:${b.color}" onclick="location.hash='${b.works&&b.works.length===1?"#/w/"+b.works[0].id:"#/b/"+b.key}'"><b>${esc(b.title)}</b><span class="s">${esc(b.sub)}</span><span class="k">${esc(b.kind)}</span></button>`).join("");
+  return `<div class="shelf"><div class="row">${bs}</div><div class="board"></div></div><p class="note-built">宗喀巴大師著作 ・ 藏文翻譯本 ・ 更新於 ${esc(D.built)}</p>`;
+}
+
+function treeView(){
+  const out=D.books.map(b=>{
+    let kids="",cnt="";
+    if(b.works){
+      if(b.works.length===1){const w=b.works[0];kids=workLeaf(w,true);cnt=""}
+      else{kids=groups(b.works).map(([g,ws])=>`<details class="lv1"><summary>${esc(g)} <span class="cnt">${ws.length}</span></summary><div class="kids">${ws.map(w=>workLeaf(w)).join("")}</div></details>`).join("")}
+    }else if(b.catalog){
+      cnt=`・${b.catalog.reduce((a,v)=>a+v.items.filter(i=>i.id!=="02.1").length,0)} 部`;
+      kids=b.catalog.map(v=>`<details class="lv1"><summary><span class="tib" style="font-size:18px">${LET[v.n-1]}</span> 第${CN[v.n-1]}函 <span class="cnt">${v.items.length}</span></summary><div class="kids">${v.items.map(it=>it.done?`<a class="leaf" href="#/w/${it.id}"><span class="i">${it.id}</span><span class="t">${esc(it.zh)} ★</span></a>`:`<div class="leaf" style="display:flex;gap:8px;padding:5px 2px 5px 20px"><span class="i">${it.id}</span><span class="t" style="color:var(--muted)">${esc(it.zh)}</span></div>`).join("")}</div></details>`).join("");
+    }
+    return `<details class="lv0" open><summary>${esc(b.title)} <span class="cnt">${esc(b.sub)} ${cnt}</span></summary><div class="kids">${kids}</div></details>`;
+  }).join("");
+  return `<div class="tree">${out}</div><p class="note-built">★ 已有藏漢對照譯本，點開即可閱讀</p>`;
+}
+function workLeaf(w,open){
+  const subs=w.secs.filter(s=>s.h).map((s,i)=>`<a class="sub" href="#/w/${w.id}/s${w.secs.indexOf(s)}">${esc(s.h)}</a>`).join("");
+  return `<details class="lv2"${open?" open":""}><summary><a class="leaf" style="padding:0" href="#/w/${w.id}"><span class="i">${w.id}</span><span class="t">${esc(w.title)}</span></a></summary>${subs}</details>`;
+}
+
+function bookView(b){
+  const hd=`<div class="bookhead" style="background:${b.color}"><h2>${esc(b.title)}</h2><p>${esc(b.sub)} ・ ${esc(b.kind)}</p></div>`;
+  if(b.works){
+    return hd+groups(b.works).map(([g,ws])=>`<section class="group"><h3>${esc(g)}</h3>${ws.map(w=>`<a class="item" href="#/w/${w.id}"><div class="t">${esc(w.title)}</div><div class="b">${esc(w.bo)}</div><div class="m">塔爾寺本 ${w.id} ・ ${esc(w.genre)}</div></a>`).join("")}</section>`).join("");
+  }
+  const vols=b.catalog.map(v=>`<details class="vol"><summary><span class="L">${LET[v.n-1]}</span><span class="n">第${CN[v.n-1]}函</span><span class="d">${v.items.length} 部</span></summary>${v.items.map(it=>`<div class="cat-it" data-s="${esc((it.zh+" "+it.bo+" "+it.amec.join(" ")).toLowerCase())}"><span class="no">${it.id.split(".").slice(1).map(x=>+x).join(".")}</span><div class="b">${esc(it.bo)}</div><div class="z">${esc(it.zh)}</div>${it.amec.map(a=>`<span class="tag amec">${esc(a)}</span>`).join("")}${!it.amec.length&&it.han?`<span class="tag han">${esc(it.han)}</span>`:""}${it.done?`<a class="tag done" href="#/w/${it.id}">★ 讀譯本</a>`:""}</div>`).join("")}</details>`).join("");
+  return hd+`<div class="filter"><input id="flt" type="search" placeholder="搜尋書名（中文或藏文）"></div>`+vols;
+}
+function bindFilter(){const f=$("#flt");if(!f)return;f.oninput=()=>{const q=f.value.trim().toLowerCase();document.querySelectorAll(".vol").forEach(v=>{let any=0;v.querySelectorAll(".cat-it").forEach(c=>{const ok=!q||c.dataset.s.includes(q);c.classList.toggle("hide",!ok);any|=ok});v.classList.toggle("hide",!any);if(q)v.open=!!any})}}
+
+function reader(b,w){
+  const o=JSON.parse(store.get(OPT)||'{"tib":1,"yy":1,"nt":1}');
+  const cls=[o.tib?"":"only-zh",o.yy?"":"no-yy",o.nt?"":"no-nt"].join(" ");
+  const secs=w.secs.map((s,i)=>`<section class="sec" id="s${i}">${s.h?`<h3>${esc(s.h)}</h3>`:""}${s.b.map(blk).join("")}</section>`).join("");
+  const em=w.emend&&w.emend.length?`<div class="emd"><h4>校勘記</h4><table><tr><th>位置</th><th>底本</th><th>改為</th><th>理由</th></tr>${w.emend.map(e=>`<tr><td>${esc(e[0])}</td><td class="t">${esc(e[1])}</td><td class="t">${esc(e[2])}</td><td>${tibwrap(e[3]||"")}</td></tr>`).join("")}</table></div>`:"";
+  const list=b.works,i=list.indexOf(w),pv=list[i-1],nx=list[i+1];
+  const pn=list.length>1?`<nav class="pn">${pv?`<a href="#/w/${pv.id}">‹ 上一篇<b>${esc(pv.title)}</b></a>`:"<span></span>"}${nx?`<a class="r" href="#/w/${nx.id}">下一篇 ›<b>${esc(nx.title)}</b></a>`:"<span></span>"}</nav>`:"";
+  return `<article class="reader ${cls}" id="rd"><header class="wh"><div class="meta">${esc(w.genre)} ・ 塔爾寺本 ${esc(w.id)}</div><h2>${esc(w.full||w.title)}</h2><div class="bo">${esc(w.bo)}</div><div class="src">${esc(w.src)}</div>${w.about?`<p class="about">${tibwrap(w.about)}</p>`:""}</header>
+  <div class="opts"><label><input type="checkbox" data-o="tib" ${o.tib?"checked":""}> 藏文</label><label><input type="checkbox" data-o="yy" ${o.yy?"checked":""}> 語譯</label><label><input type="checkbox" data-o="nt" ${o.nt?"checked":""}> 註</label></div>
+  ${secs}${em}${pn}</article>`;
+}
+function blk(x){
+  let h="";
+  if(x.V){h+=`<div class="pair${x.refrain?" refrain":""}"><div class="tb">${(x.T||[]).map(t=>`<div>${esc(t)}།</div>`).join("")}</div><div class="vv">${x.V.map(v=>`<div>${esc(v)}</div>`).join("")}</div></div>`}
+  else if(x.W||x.T){h+=`<div class="pair"><div class="tb">${(x.T||[]).map(esc).join("། ")}${x.T?"།":""}</div><div class="ww">${(x.W||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</div></div>`}
+  (x.P||[]).forEach(p=>h+=`<div class="pr">${esc(p)}</div>`);
+  if(x.C)h+=`<div class="yy"><b>語譯</b>${tibwrap(x.C.join(""))}</div>`;
+  (x.N||[]).forEach(n=>h+=`<div class="nt"><b>註</b>${tibwrap(n)}</div>`);
+  return `<div class="blk">${h}</div>`;
+}
+function bindOpts(){document.querySelectorAll(".opts input").forEach(c=>c.onchange=()=>{const o=JSON.parse(store.get(OPT)||'{"tib":1,"yy":1,"nt":1}');o[c.dataset.o]=c.checked?1:0;store.set(OPT,JSON.stringify(o));const r=$("#rd");r.classList.toggle("only-zh",!o.tib);r.classList.toggle("no-yy",!o.yy);r.classList.toggle("no-nt",!o.nt)})}
+</script>
+</body>
+</html>
