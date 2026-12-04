@@ -75,6 +75,7 @@ def load_works():
         p = os.path.join(SRC, d)
         if not m or not os.path.exists(os.path.join(p, 'meta.json')): continue
         meta = json.load(open(os.path.join(p, 'meta.json'), encoding='utf-8'))
+        if meta.get('hold'): continue   # 待使用者決定是否收錄（meta.json 的 hold 欄寫原因）
         secs = parse(rd(os.path.join(p, 'text.txt')))
         works.append({
             'v': vehicle(m.group(1), meta), 'n': zh_chars(secs),
