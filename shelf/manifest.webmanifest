@@ -1,0 +1,17 @@
+{
+  "name": "書架・藏文翻譯本",
+  "short_name": "書架",
+  "description": "宗喀巴大師著作藏文翻譯本的私人閱讀書架。",
+  "lang": "zh-Hant",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f3ea",
+  "theme_color": "#3b2a1e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

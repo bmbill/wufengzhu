@@ -6,8 +6,13 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>書架</title>
 <meta name="theme-color" content="#3b2a1e">
-<link rel="icon" href="../icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="書架">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+Tibetan:wght@400;600&display=swap">
@@ -208,6 +213,7 @@ $("#relock").onclick=()=>{store.del(KEY);location.hash="";location.reload()};
 $("#backbtn").onclick=()=>history.length>1?history.back():(location.hash="#/");
 document.querySelectorAll("#viewseg button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v==="tree"?"#/tree":"#/"});
 
+if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});
 (async()=>{const pw=store.get(KEY);if(pw){try{D=await unlock(pw);start();return}catch(e){store.del(KEY)}}$("#pw").focus()})();
 
 function start(){$("#lock").classList.add("hide");$("#app").classList.remove("hide");addEventListener("hashchange",route);route()}
