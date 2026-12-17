@@ -118,6 +118,34 @@ def web_only(t):
     return re.sub(r"^[ \t]*-[ \t]*\n", "", t, flags=re.M)
 
 
+def note_tx(no, lid, who):
+    """共學卡片的「逐字稿」：只用校對過的稿（_廣海明月AI\\NNN講_共學錄音\\YYYY-MM-DD_帶領人_逐字稿_校對.md），
+    沒校過的 Whisper 原稿不上網。稿裡每段一行「[mm:ss] 文字」；學員私事用 <!--不上網-->…<!--/不上網--> 包起來，這裡略過。
+    轉成 guanghai/lessons/tx/NNNN-MMDD.json，網頁點開才載入。回傳相對於 lessons/ 的路徑。"""
+    m = re.match(r"(\d{1,2})/(\d{1,2})\s*(.*)", who)
+    if not m:
+        return None
+    day = "-%02d-%02d_" % (int(m.group(1)), int(m.group(2)))
+    fs = [f for f in glob.glob(os.path.join(NOTES, f"{no}講_共學錄音", "*_逐字稿_校對.md")) if day in os.path.basename(f)]
+    if len(fs) > 1:
+        fs = [f for f in fs if m.group(3)[:2] and m.group(3)[:2] in os.path.basename(f)] or fs[:1]
+    if not fs:
+        return None
+    lines = []
+    for l in web_only(open(fs[0], encoding="utf-8").read()).splitlines():
+        t = re.match(r"\s*\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*(.+)", l)
+        if t:
+            lines.append([t.group(1), t.group(2).strip()])
+        elif l.strip() and not l.startswith("#") and lines:
+            lines[-1][1] += l.strip()
+    if not lines:
+        return None
+    name = "%s-%02d%02d.json" % (lid, int(m.group(1)), int(m.group(2)))
+    os.makedirs(os.path.join(OUT, "tx"), exist_ok=True)
+    json.dump({"lines": lines}, open(os.path.join(OUT, "tx", name), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    return "tx/" + name
+
+
 def note_full(no, who):
     """共學卡片的「完整帶法」：從那一場的 [AI筆記] 取主要成果、進行流程、核心教導。
     筆記在 _廣海明月AI\\NNN講_共學錄音\\[AI筆記]YYYY-MM-DD-帶領人（…）.md，用講次＋月/日（同一天再比帶領人）對到場次。"""
@@ -205,6 +233,9 @@ def parse(path):
             st["lead"] = paras_before(body, lambda l: l.startswith("|"))
             tb = tables(body)
             st["sessions"] = []
+            tx_dir = os.path.join(OUT, "tx")
+            for f in glob.glob(os.path.join(tx_dir, L["id"] + "-*.json")):
+                os.remove(f)  # 重產：校對稿拿掉或改名時，舊的不要留著
             if tb:
                 hdr = tb[0][0]
                 for r in tb[0][1:]:
@@ -224,6 +255,9 @@ def parse(path):
                     full = note_full(L["no"], r[0])
                     if full:
                         x["full"] = full
+                    tx = note_tx(L["no"], L["id"], r[0])
+                    if tx:
+                        x["tx"] = tx
                     st["sessions"].append(x)
             lines = body.splitlines()
             last = max((i for i, l in enumerate(lines) if l.strip().startswith("|")), default=-1)

@@ -442,6 +442,7 @@ function stepHTML(X, S, s, i) {
             <ol class="full-flow">${x.full.flow.map(([t, w]) => `<li><span class="num">${esc(t || "")}</span><span>${inline(w || "")}</span></li>`).join("")}</ol>
             <p class="hint">時間是共學錄音裡的位置；內容是自動轉錄後整理的摘述，原話以錄音為準。</p>
           </div></details>` : ""}
+          ${x.tx ? `<details class="more s2 tx" data-tx="${esc(x.tx)}"><summary>逐字稿（校對過的全文）</summary><div class="tx-in"><p class="hint">載入中…</p></div></details>` : ""}
           ${x.brief && x.brief.length ? `<details class="more s2"><summary>看法師怎麼帶</summary><div class="brief">${x.brief.map(([h, v]) => `<div><span>${esc(h)}</span>${inline(v)}</div>`).join("")}</div></details>` : ""}
         </div>`;
       }).join("")}</div>
@@ -632,6 +633,17 @@ function wireLesson(X, S) {
 }
 
 addEventListener("hashchange", route);
+// 共學逐字稿：點開才載入（toggle 不會冒泡，用捕獲）
+addEventListener("toggle", e => {
+  const d = e.target;
+  if (!d.open || !d.matches || !d.matches("details[data-tx]") || d.dataset.loaded) return;
+  d.dataset.loaded = "1";
+  const box = d.querySelector(".tx-in");
+  fetch("lessons/" + d.dataset.tx).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+    box.innerHTML = `<p class="hint">法師共學錄音的自動轉錄，經過校對；學員分享的個人私事沒有放上來。原話以錄音為準。</p>` +
+      `<ol class="full-flow tx-lines">${j.lines.map(([t, w]) => `<li><span class="num">${esc(t)}</span><span>${esc(w)}</span></li>`).join("")}</ol>`;
+  }).catch(() => { delete d.dataset.loaded; box.innerHTML = `<p class="hint">逐字稿載入失敗，請確認有連網後再點開一次。</p>`; });
+}, true);
 addEventListener("pagehide", () => save(true));
 route();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
