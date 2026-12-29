@@ -2,6 +2,7 @@
 # 用法：python tools/build_guanghai.py
 # 來源：__AI\廣海明月學習單\第NNN講_學習單.md（照 572 講的範本寫：一～六節＋附錄）
 # 產出：guanghai/lessons/NNNN.json（每講一份）＋ guanghai/lessons/index.json（目錄）
+import time
 import json, os, re, glob, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -235,7 +236,14 @@ def parse(path):
             st["sessions"] = []
             tx_dir = os.path.join(OUT, "tx")
             for f in glob.glob(os.path.join(tx_dir, L["id"] + "-*.json")):
-                os.remove(f)  # 重產：校對稿拿掉或改名時，舊的不要留著
+                for i in range(20):  # Dropbox 同步時會短暫鎖住檔案，等一下再試
+                    try:
+                        os.remove(f)  # 重產：校對稿拿掉或改名時，舊的不要留著
+                        break
+                    except PermissionError:
+                        if i == 19:
+                            raise
+                        time.sleep(0.5)
             if tb:
                 hdr = tb[0][0]
                 for r in tb[0][1:]:
