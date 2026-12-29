@@ -30,7 +30,7 @@ def parse(text):
     for blk in re.split(r'\n\s*\n', text.strip()):
         st = {k: [] for k in 'TVWCNP'}; refrain = False
         for ln in [l for l in blk.strip().split('\n') if l.strip()]:
-            mh = re.match(r'(#{1,4}) ', ln)
+            mh = re.match(r'(#{1,6}) ', ln)
             if mh:
                 secs.append({'h': re.sub(r'\s*\{#\w+\}$', '', ln[mh.end():].strip()), 'lv': len(mh.group(1)), 'b': []}); continue
             if ln.strip() == 'R': refrain = True; continue
