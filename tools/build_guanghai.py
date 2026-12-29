@@ -338,6 +338,13 @@ def main():
     if not files:
         sys.exit("找不到學習單：" + SRC)
     for f in files:
+        # 第四節還是「（共學整理中）」的，是還沒做完的講次，不上網
+        if "（共學整理中）" in open(f, encoding="utf-8").read():
+            n = "%04d" % int(re.search(r"第(\d+)講", os.path.basename(f)).group(1))
+            for old in glob.glob(os.path.join(OUT, n + ".json")) + glob.glob(os.path.join(OUT, "tx", n + "-*.json")):
+                os.remove(old)
+            print("跳過（還沒整理完）", n)
+            continue
         L = parse(f)
         json.dump(L, open(os.path.join(OUT, L["id"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         idx.append({"no": L["no"], "id": L["id"], "title": L["title"], "verse": L["verse"],
