@@ -51,7 +51,7 @@ function inline(s) {
     .replace(/`(.+?)`/g, "$1")
     .replace(/\[(\d{1,2}:\d{2}(?:\]–\[\d{1,2}:\d{2})?)\]/g, '<span class="tc">$1</span>')
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-    .replace(/(^|[\s（(])(https?:\/\/[^\s）)<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">開啟連結</a>');
+    .replace(/(^|[\s（(、])(https?:\/\/[^\s）)<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">開啟連結</a>');
 }
 function md(text) {
   const lines = String(text || "").split("\n"); let h = "", i = 0;
