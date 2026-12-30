@@ -395,6 +395,9 @@ function fbText(q, v) {
   else if (q.answer) { const same = v.filter(x => q.answer.includes(x)).length; h = `<b>${same ? `有 ${same} 個和老師一樣。` : "和老師停的地方不一樣，比一比。"}</b>標「老師」的是老師停下來的。`; }
   return h + (q.explain ? ` ${inline(q.explain)}` : "");
 }
+// 共學錄影連結：跨兩個課程頁時，每一頁各給一個連結，標上月份
+const recLinks = (s) => (s.recordings || [{ url: s.recording }])
+  .map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">線上課程${r.label ? `（${esc(r.label)}）` : ""}</a>`).join("、");
 function stepHTML(X, S, s, i) {
   const k = s.key, n = CN[i] || i + 1;
   let b = "";
@@ -426,9 +429,9 @@ function stepHTML(X, S, s, i) {
     const [first, ...more] = (s.lead || "").split("\n");
     if (!s.sessions.length) {  // 共學還沒整理好：先說一聲，不放空表格
       b = say("yuyu", "gentle", `${esc(first || "共學還在進行，場次齊了再整理。")}這段時間，可以先把第三步老師的講解再聽一遍。`) +
-        (s.recording ? `<p class="hint">有福智學員帳號，可以到<a href="${esc(s.recording)}" target="_blank" rel="noopener">線上課程</a>先聽共學。</p>` : "");
+        (s.recording ? `<p class="hint">有福智學員帳號，可以到${recLinks(s)}先聽共學。</p>` : "");
     } else
-    b = `<div class="lead">${inline(first.replace(/（[^）]*）/g, ""))}${s.recording ? ` 有福智學員帳號，也可以到<a href="${esc(s.recording)}" target="_blank" rel="noopener">線上課程</a>補聽。` : ""}</div>` +
+    b = `<div class="lead">${inline(first.replace(/（[^）]*）/g, ""))}${s.recording ? ` 有福智學員帳號，也可以到${recLinks(s)}補聽。` : ""}</div>` +
       `<div class="sess2s">${s.sessions.map((x, j) => {
         const m = x.who.match(/^(\d{1,2}\/\d{1,2})\s*(.*)$/), on = fav === String(j);
         return `<div class="sess2${on ? " fav-on" : ""}">
